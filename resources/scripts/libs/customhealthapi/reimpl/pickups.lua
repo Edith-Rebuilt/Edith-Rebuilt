@@ -30,9 +30,7 @@ function CustomHealthAPI.Helper.IsHoldingTaintedForgotten(player)
 end
 
 function CustomHealthAPI.Helper.CheckIfHeartShouldUseCustomLogic(player, pickup)
-	CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-	CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-	CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+	CustomHealthAPI.Helper.CheckSavedata(player)
 	CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 	
 	if CustomHealthAPI.Helper.PlayerIsIgnored(player) then 
@@ -732,8 +730,8 @@ end
 
 function CustomHealthAPI.Helper.CustomPickupCollision(pickup, player, pickupDef)
 	if pickupDef.IsHeart then
-		if pickupDef.Variant == PickupVariant.PICKUP_HEART and pickupDef.SubType >= 1 and pickupDef.SubType <= 12
-		and not CustomHealthAPI.Helper.CheckIfHeartShouldUseCustomLogic(player, pickup) then
+		if not player or (pickupDef.Variant == PickupVariant.PICKUP_HEART and pickupDef.SubType >= 1 and pickupDef.SubType <= 12
+		and not CustomHealthAPI.Helper.CheckIfHeartShouldUseCustomLogic(player, pickup)) then
 			-- Vanilla heart, and we don't need to use custom logic.
 			return
 		elseif player:IsCoopGhost() then
@@ -908,6 +906,10 @@ function CustomHealthAPI.Helper.CustomPickupCollision(pickup, player, pickupDef)
 		local price = pickup.Price
 		if price > 0 then
 			player:AddCoins(-price)
+			if REPENTOGON and player:HasCollectible(CollectibleType.COLLECTIBLE_KEEPERS_SACK) then
+				player:SetKeepersSackBonus(player:GetKeepersSackBonus() + price)
+				player:AddCacheFlags(CacheFlag.CACHE_ALL, true)
+			end
 		elseif price == PickupPrice.PRICE_SOUL then
 			player:TryRemoveTrinket(TrinketType.TRINKET_YOUR_SOUL)
 		elseif CustomHealthAPI.Helper.IsHealthPickupPrice(price) then

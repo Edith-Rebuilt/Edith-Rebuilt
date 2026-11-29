@@ -1,33 +1,3 @@
-function CustomHealthAPI.Helper.RunPreAddHealthCallback(iter, player, k, h)
-	local iterator = iter
-	if iterator == nil then
-		local t = Isaac.GetCallbacks(CustomHealthAPI.Enums.Callbacks.PRE_ADD_HEALTH)
-		local k = nil
-		iterator = function()
-			local v
-			k, v = next(t, k)
-			return v
-		end
-	end
-	
-	local playerType = player:GetPlayerType()
-	local key = k
-	local hp = h
-	for callback in iterator do
-		if not callback.Param or callback.Param == playerType then
-			local returnA, returnB = callback.Function(callback.Mod, player, key, hp)
-			if returnA == true then
-				return true
-			elseif returnA ~= nil and returnB ~= nil then
-				key = returnA
-				hp = returnB
-			end
-		end
-	end
-	return key, hp
-end
-CustomHealthAPI.Enums.RunCallbackFuncs[CustomHealthAPI.Enums.Callbacks.PRE_ADD_HEALTH] = CustomHealthAPI.Helper.RunPreAddHealthCallback
-
 function CustomHealthAPI.Library.AddHealth(player, k, h, ignoreTaintedMaggieDoubling, ignoreBethanyCharges, avoidRemovingBone, ignoreStrength, ignoreAlabasterBox, ignoreHaveAHeart, ignoreShardOfGlass, ignoreSpiritShackles, skipRgonCallbacks)
 	if player:GetPlayerType() == PlayerType.PLAYER_THESOUL_B then
 		if player:GetOtherTwin() ~= nil then
@@ -287,9 +257,7 @@ function CustomHealthAPI.Library.AddHealth(player, k, h, ignoreTaintedMaggieDoub
 end
 
 function CustomHealthAPI.Library.RemoveRedKey(player, index, ignoreResyncing)
-	CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-	CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-	CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+	CustomHealthAPI.Helper.CheckSavedata(player)
 	if ignoreResyncing then
 		CustomHealthAPI.Helper.FinishDamageDesync(player)
 	else
@@ -307,6 +275,7 @@ function CustomHealthAPI.Library.RemoveRedKey(player, index, ignoreResyncing)
 	end
 	
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
+	if data == nil then return end
 	local redMasks = data.RedHealthMasks or {}
 	local otherMasks = data.OtherHealthMasks or {}
 	
@@ -359,9 +328,7 @@ function CustomHealthAPI.Library.RemoveRedKey(player, index, ignoreResyncing)
 end
 
 function CustomHealthAPI.Library.RemoveOtherKey(player, index, ignoreResyncing)
-	CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-	CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-	CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+	CustomHealthAPI.Helper.CheckSavedata(player)
 	if ignoreResyncing then
 		CustomHealthAPI.Helper.FinishDamageDesync(player)
 	else
@@ -379,6 +346,7 @@ function CustomHealthAPI.Library.RemoveOtherKey(player, index, ignoreResyncing)
 	end
 	
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
+	if data == nil then return end
 	local otherMasks = data.OtherHealthMasks or {}
 		
 	local healthOrder = {}
@@ -410,9 +378,7 @@ function CustomHealthAPI.Library.RemoveOtherKey(player, index, ignoreResyncing)
 end
 
 function CustomHealthAPI.Library.TryConvertOtherKey(player, index, key, force)
-	CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-	CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-	CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+	CustomHealthAPI.Helper.CheckSavedata(player)
 	CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 	
 	if player:GetPlayerType() == PlayerType.PLAYER_THESOUL_B then
@@ -426,6 +392,7 @@ function CustomHealthAPI.Library.TryConvertOtherKey(player, index, key, force)
 	end
 	
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
+	if data == nil then return end
 	local otherMasks = data.OtherHealthMasks or {}
 		
 	local healthOrder = {}
@@ -496,6 +463,36 @@ function CustomHealthAPI.Library.TryConvertOtherKey(player, index, key, force)
 	
 	return healthOrder
 end
+
+function CustomHealthAPI.Helper.RunPreAddHealthCallback(iter, player, k, h)
+	local iterator = iter
+	if iterator == nil then
+		local t = Isaac.GetCallbacks(CustomHealthAPI.Enums.Callbacks.PRE_ADD_HEALTH)
+		local k = nil
+		iterator = function()
+			local v
+			k, v = next(t, k)
+			return v
+		end
+	end
+	
+	local playerType = player:GetPlayerType()
+	local key = k
+	local hp = h
+	for callback in iterator do
+		if not callback.Param or callback.Param == playerType then
+			local returnA, returnB = callback.Function(callback.Mod, player, key, hp)
+			if returnA == true then
+				return true
+			elseif returnA ~= nil and returnB ~= nil then
+				key = returnA
+				hp = returnB
+			end
+		end
+	end
+	return key, hp
+end
+CustomHealthAPI.Enums.RunCallbackFuncs[CustomHealthAPI.Enums.Callbacks.PRE_ADD_HEALTH] = CustomHealthAPI.Helper.RunPreAddHealthCallback
 
 function CustomHealthAPI.Helper.UpdateHealthMasks(player, k, h, ignoreTaintedMaggieDoubling, avoidRemovingBone, ignoreAlabasterBox, ignoreHaveAHeart, ignoreShardOfGlass, ignoreSpiritShackles, convertedMaxInsertFront)
 	if player:GetPlayerType() == PlayerType.PLAYER_THESOUL_B then

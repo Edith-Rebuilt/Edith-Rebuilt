@@ -104,11 +104,11 @@ end
 function CustomHealthAPI.Helper.GetCurrentRedHealthForRendering(player)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return end
 	end
+	
 	data.Cached = data.Cached or {}
 	if data.Cached.RedHealthInRender then
 		return data.Cached.RedHealthInRender
@@ -131,11 +131,11 @@ end
 function CustomHealthAPI.Helper.GetCurrentOtherHealthForRendering(player)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return end
 	end
+	
 	data.Cached = data.Cached or {}
 	if data.Cached.OtherHealthInRender then
 		return data.Cached.OtherHealthInRender
@@ -159,11 +159,11 @@ end
 function CustomHealthAPI.Helper.GetEternalRenderIndex(player)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return end
 	end
+	
 	data.Cached = data.Cached or {}
 	if data.Cached.EternalIndex then
 		return data.Cached.EternalIndex
@@ -221,11 +221,11 @@ end
 function CustomHealthAPI.Helper.GetOverlayRenderMasks(player)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return end
 	end
+	
 	data.Cached = data.Cached or {}
 	if data.Cached.OverlayRenderMasks then
 		return data.Cached.OverlayRenderMasks
@@ -247,11 +247,11 @@ end
 function CustomHealthAPI.Helper.GetGoldenRenderMask(player)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return end
 	end
+	
 	data.Cached = data.Cached or {}
 	if data.Cached.GoldenRenderMask then
 		return data.Cached.GoldenRenderMask
@@ -339,6 +339,7 @@ end
 function CustomHealthAPI.Helper.GetHealthRenderPos(player, playerSlot, i, renderOffset, numOtherHearts, extraOffset, flip, scale)
 	renderOffset = renderOffset or Vector.Zero
 	extraOffset = extraOffset or Vector.Zero
+	scale = scale or Vector.One;
 
 	local numOtherHearts = math.max(numOtherHearts or 0, 1)
 	local barPos, esauFlipped = CustomHealthAPI.Helper.GetHealthBarPos(player, playerSlot, numOtherHearts)
@@ -348,9 +349,8 @@ function CustomHealthAPI.Helper.GetHealthRenderPos(player, playerSlot, i, render
 		isReverse = not isReverse
 	end
 
-	scale = scale or Vector.One
-	local heartDistanceX = CustomHealthAPI.Constants.HEART_PIXEL_WIDTH_DEFAULT * scale.X
-	local heartDistanceY = CustomHealthAPI.Constants.HEART_PIXEL_HEIGHT_DEFAULT * scale.Y
+	local heartDistanceX = CustomHealthAPI.Constants.HEART_PIXEL_WIDTH_DEFAULT * scale.X;
+	local heartDistanceY = CustomHealthAPI.Constants.HEART_PIXEL_HEIGHT_DEFAULT * scale.Y;
 
 	if isReverse then
 		heartDistanceX = -heartDistanceX
@@ -369,17 +369,17 @@ function CustomHealthAPI.Helper.GetHealthRenderPos(player, playerSlot, i, render
 end
 
 function CustomHealthAPI.Helper.RenderHealth(sprite, player, playerSlot, i, renderOffset, numOtherHearts, extraOffset, ignoreEsauFlipX, flip, scale, color)
-	scale = scale or Vector.One
+	scale = scale or Vector.One;
 
 	local renderPos, esauFlipped = CustomHealthAPI.Helper.GetHealthRenderPos(player, playerSlot, i, renderOffset, numOtherHearts, extraOffset, flip, scale)
-	
+
 	local flipX = esauFlipped and not ignoreEsauFlipX
 	if flip then
 		flipX = not flipX
 	end
 	sprite.FlipX = flipX
 	
-	sprite.Scale = scale
+	sprite.Scale = scale or Vector.One
 	sprite.Color = color or sprite.Color
 	sprite:Render(renderPos, Vector.Zero, Vector.Zero)
 end
@@ -399,7 +399,6 @@ function CustomHealthAPI.Helper.CheckLeakingHealth(healthDefinition, hasRedHealt
 	local ignoreBleeding = healthDefinition.IgnoreBleeding
 	
 	local inDanger
-	local playertype = player:GetPlayerType()
 	if CustomHealthAPI.Helper.PlayerHasCoinHealth(player) then
 		inDanger = CustomHealthAPI.PersistentData.OverriddenFunctions.GetHearts(player) <= 1
 	else
@@ -410,7 +409,6 @@ function CustomHealthAPI.Helper.CheckLeakingHealth(healthDefinition, hasRedHealt
 end
 
 function CustomHealthAPI.Helper.CheckDangerHealth(player, isSubPlayer)
-	local playertype = player:GetPlayerType()
 	if CustomHealthAPI.Helper.PlayerHasCoinHealth(player) then
 		local numRed = CustomHealthAPI.PersistentData.OverriddenFunctions.GetHearts(player)
 		return numRed == 1 and
@@ -437,12 +435,30 @@ end
 
 function CustomHealthAPI.Helper.GetHealthColor(healthDefinition, hasRedHealth, redKey, player, healthSlot, redHealthIndex, overlays, isSubPlayer, color)
 	local data = CustomHealthAPI.Helper.GetOtherData(player)
-	local shouldRedFlash = data ~= nil and data.RedFlash ~= nil and data.RedFlash > 0
-	local shouldSoulFlash = data ~= nil and data.SoulFlash ~= nil and data.SoulFlash > 0
+	
+	local shouldRedFlash = data and (data.RedFlash or 0) > 0
+	local shouldSoulFlash = data and (data.SoulFlash or 0) > 0
+	-- Gold hearts get slightly special handling due to some vanilla compatability cases
+	local goldDef = CustomHealthAPI.PersistentData.HealthDefinitions["GOLDEN_HEART"]
+	local shouldGoldFlash = data and data.OverlayFlash and (data.OverlayFlash[goldDef.OverlayLayerIndex] or 0) > 0
+	
+	if REPENTOGON and REPENTOGON.MeetsVersion("1.1.3") then
+		local phud = player:GetPlayerHUD()
+		if phud then
+			shouldRedFlash = phud:GetFlashRedHearts() > 0
+			shouldSoulFlash = phud:GetFlashSoulHearts() > 0
+			shouldGoldFlash = phud:GetFlashGoldHearts() > 0
+		end
+	end
 	
 	local A = (CustomHealthAPI.Helper.CheckFadedHealth(player, isSubPlayer) and 0.3) or 1.0
-	local healthcolor = Color.Lerp(color or Color(), color or Color(), 1)
-	if CustomHealthAPI.Helper.CheckDangerHealth(player, isSubPlayer) then
+	
+	local healthcolor = Color.Lerp(color or Color(1, 1, 1), color or Color(1, 1, 1), 1)
+	local shouldDangerFlash = Isaac.RunCallbackWithParam(CustomHealthAPI.Enums.Callbacks.SHOULD_DANGER_FLASH, player:GetPlayerType(), healthDefinition, hasRedHealth, redKey, player, healthSlot, redHealthIndex, overlays, isSubPlayer)
+	if shouldDangerFlash then
+		healthcolor.RO = math.max(0, ((Game():GetFrameCount() % 45) - 9) / 9 * -1)
+	end
+	if shouldDangerFlash == nil and CustomHealthAPI.Helper.CheckDangerHealth(player, isSubPlayer) then
 		if healthSlot == 1 then
 			healthcolor.RO = math.max(0, ((Game():GetFrameCount() % 45) - 9) / 9 * -1)
 		end
@@ -454,14 +470,16 @@ function CustomHealthAPI.Helper.GetHealthColor(healthDefinition, hasRedHealth, r
 	local flashDef = nil
 	
 	if overlays == true then
-		local overlayDef = CustomHealthAPI.PersistentData.HealthDefinitions["GOLDEN_HEART"]
-		if data ~= nil and data.OverlayFlash and (data.OverlayFlash[overlayDef.OverlayLayerIndex] or 0) > 0 then
-			flashDef = overlayDef
+		if shouldGoldFlash then
+			flashDef = goldDef
 		end
 	elseif overlays then
 		for i=#overlays, 1, -1 do
 			local overlayDef = CustomHealthAPI.PersistentData.HealthDefinitions[overlays[i].Key]
-			if (overlayDef.HealFlashRO or overlayDef.HealFlashGO or overlayDef.HealFlashBO) and
+			if overlays[i].Key == "GOLDEN_HEART" and shouldGoldFlash then
+				flashDef = overlayDef
+				break
+			elseif (overlayDef.HealFlashRO or overlayDef.HealFlashGO or overlayDef.HealFlashBO) and
 			   data ~= nil and data.OverlayFlash and (data.OverlayFlash[overlayDef.OverlayLayerIndex] or 0) > 0
 			then
 				flashDef = overlayDef
@@ -803,10 +821,9 @@ function CustomHealthAPI.Helper.RenderCustomHealthOfPlayer(player, playerSlot, i
 	
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return 0 end
 	end
 	local redHealthIndex = 1
 	local otherHealthIndex = 1
@@ -912,9 +929,10 @@ function CustomHealthAPI.Helper.RenderCustomHealthOfPlayer(player, playerSlot, i
 				OrderIndex = otherHealthIndex,
 				Flip = flip,
 				Scale = scale,
-				Color = healthcolor, 
+				Color = healthcolor,
 				RenderOffset = renderOffset,
 				ExtraOffset = Vector(0,0),
+				IsSubPlayer = isSubPlayer,
 				Other = {},
 			}
 			table.insert(healthToRender, {Index = healthIndex, RedHealthIndex = redHealthIndex, OtherHealthIndex = otherHealthIndex, RenderInfo = renderInfo})
@@ -1028,8 +1046,14 @@ function CustomHealthAPI.Helper.RenderCustomHealthOfPlayer(player, playerSlot, i
 					animname = animname[overlay.HP] or animname[1]
 				end
 				local A = (CustomHealthAPI.Helper.CheckFadedHealth(player, isSubPlayer) and 0.3) or 1.0
-				local leaking = CustomHealthAPI.Helper.CheckLeakingHealth(overlayDef, healthToRender[i].RenderInfo.RedHealth ~= nil, player, healthToRender[i].RedHealthIndex)
-				local healthcolor = ((leaking and CustomHealthAPI.Helper.GetLeakingHealthColor(A)) or Color()) * (color or Color())
+				local healthcolor = Color.Lerp(color or Color(1, 1, 1), color or Color(1, 1, 1), 1)
+				local shouldDangerFlash = Isaac.RunCallbackWithParam(CustomHealthAPI.Enums.Callbacks.SHOULD_DANGER_FLASH, player:GetPlayerType(), overlayDef, false, nil, player, i, -1, {}, isSubPlayer)
+				if shouldDangerFlash then
+					healthcolor.RO = math.max(0, ((Game():GetFrameCount() % 45) - 9) / 9 * -1)
+				end
+				if CustomHealthAPI.Helper.CheckLeakingHealth(overlayDef, healthToRender[i].RenderInfo.RedHealth ~= nil, player, healthToRender[i].RedHealthIndex) then
+					healthcolor = healthcolor * CustomHealthAPI.Helper.GetLeakingHealthColor(A)
+				end
 				healthcolor.A = A * ((color and color.A) or 1)
 				
 				local healthIndex = i - 1 + indexOffset
@@ -1052,6 +1076,7 @@ function CustomHealthAPI.Helper.RenderCustomHealthOfPlayer(player, playerSlot, i
 					Color = healthcolor, 
 					RenderOffset = renderOffset,
 					ExtraOffset = Vector(0,0),
+					IsSubPlayer = isSubPlayer,
 					Other = {},
 				}
 				CustomHealthAPI.Helper.RenderHealthWithCallbacks(player, playerSlot, healthIndex - skippedIndices + unskippedIndices, renderInfo)
@@ -1188,6 +1213,7 @@ function CustomHealthAPI.Helper.RenderKeeperHealth(player, playerSlot, renderOff
 			Color = healthcolor,
 			RenderOffset = renderOffset,
 			ExtraOffset = Vector(0,0),
+			IsSubPlayer = false,
 			Other = {},
 		}
 		table.insert(healthToRender, {Index = healthIndex, OtherHealthIndex = otherHealthIndex, RenderInfo = renderInfo})
@@ -1314,6 +1340,7 @@ function CustomHealthAPI.Helper.RenderKeeperHealth(player, playerSlot, renderOff
 					Color = color or Color(1.0, 1.0, 1.0, 1.0, 0/255, 0/255, 0/255), 
 					RenderOffset = renderOffset,
 					ExtraOffset = Vector(0,0),
+					IsSubPlayer = false,
 					Other = {},
 				}
 				CustomHealthAPI.Helper.RenderHealthWithCallbacks(player, playerSlot, i - 1 - skippedIndices + unskippedIndices, renderInfo)
@@ -1446,8 +1473,61 @@ function CustomHealthAPI.Helper.RenderCurseOfTheUnknown(player, playerSlot, rend
 	end
 end
 
+function CustomHealthAPI.Helper.RunPreRenderHolyMantleCallback(iter, player, healthIndex, extraOffset, flip, scale, color)
+	local iterator = iter
+	if iterator == nil then
+		local t = Isaac.GetCallbacks(CustomHealthAPI.Enums.Callbacks.PRE_RENDER_HOLY_MANTLE)
+		local k = nil
+		iterator = function()
+			local v
+			k, v = next(t, k)
+			return v
+		end
+	end
+	
+	local playerType = player:GetPlayerType()
+	local returnTable = {}
+	for callback in iterator do
+		if not callback.Param or callback.Param == playerType then
+			local ret = callback.Function(callback.Mod, player, healthIndex, extraOffset, flip, scale, color)
+			if ret ~= nil then
+				if ret.Index ~= nil then
+					healthIndex = ret.Index
+					returnTable.Index = ret.Index
+				end
+				if ret.Offset ~= nil then
+					extraOffset = ret.Offset
+					returnTable.Offset = ret.Offset
+				end
+				if ret.AnimationFilename ~= nil then
+					returnTable.AnimationFilename = ret.AnimationFilename
+				end
+				if ret.AnimationName ~= nil then
+					returnTable.AnimationName = ret.AnimationName
+				end
+				if ret.Scale ~= nil then
+					returnTable.Scale = ret.Scale
+				end
+				if ret.Flip ~= nil then
+					returnTable.Flip = ret.Flip
+				end
+				if ret.Color ~= nil then
+					returnTable.Color = ret.Color
+				end
+				if ret.Prevent == true then
+					returnTable.Prevent = true
+					break
+				end
+			end
+		end
+	end
+	return returnTable
+end
+CustomHealthAPI.Enums.RunCallbackFuncs[CustomHealthAPI.Enums.Callbacks.PRE_RENDER_HOLY_MANTLE] = CustomHealthAPI.Helper.RunPreRenderHolyMantleCallback
+
 -- Deprecated
 function CustomHealthAPI.Helper.RenderHolyMantle(player, playerSlot, renderOffset, heartsRenderedOffset, flip, scale, color)
+	if not player then return end
 	local numKeys, keyLimit
 	if CustomHealthAPI.Helper.PlayerHasCoinHealth(player) then
 		numKeys = math.min(24, math.ceil(CustomHealthAPI.PersistentData.OverriddenFunctions.GetMaxHearts(player) / 2) +
@@ -1487,6 +1567,10 @@ function CustomHealthAPI.Helper.RunPreAfterHealthIconRenderCallback(iter, player
 						indexOffset = ret.IndexOffset
 						returnTable.IndexOffset = ret.IndexOffset
 					end
+					if ret.Offset ~= nil then
+						renderInfo.ExtraOffset = ret.Offset
+						returnTable.Offset = ret.Offset
+					end
 					if ret.Flip ~= nil then
 						renderInfo.Flip = ret.Flip
 						returnTable.Flip = ret.Flip
@@ -1498,10 +1582,6 @@ function CustomHealthAPI.Helper.RunPreAfterHealthIconRenderCallback(iter, player
 					if ret.Color ~= nil then
 						renderInfo.Color = ret.Color
 						returnTable.Color = ret.Color
-					end
-					if ret.Offset ~= nil then
-						renderInfo.ExtraOffset = ret.Offset
-						returnTable.Offset = ret.Offset
 					end
 					if ret.Prevent ~= nil then
 						returnTable.Prevent = ret.Prevent
@@ -1591,11 +1671,19 @@ function CustomHealthAPI.Helper.RenderAfterHealthIcons(player, playerSlot, rende
 						renderInfo.ExtraOffset = renderInfo.ExtraOffset + Vector(CustomHealthAPI.Constants.HEART_PIXEL_WIDTH_DEFAULT * (offsetedBy - 1), 0)
 					end
 					
-					healthDefinition.OnRenderFunc(player, playerSlot, index + indexOffset, renderInfo)
-					
-					CustomHealthAPI.PersistentData.PreventResyncing = CustomHealthAPI.PersistentData.PreventResyncing + 1
-					Isaac.RunCallbackWithParam(CustomHealthAPI.Enums.Callbacks.POST_AFTER_HEALTH_ICON_RENDER, playertype, player, key, playerSlot, index + indexOffset, renderInfo)
-					CustomHealthAPI.PersistentData.PreventResyncing = CustomHealthAPI.PersistentData.PreventResyncing - 1
+					local i = index + indexOffset
+					local func = function()
+						healthDefinition.OnRenderFunc(player, playerSlot, i, renderInfo)
+						
+						CustomHealthAPI.PersistentData.PreventResyncing = CustomHealthAPI.PersistentData.PreventResyncing + 1
+						Isaac.RunCallbackWithParam(CustomHealthAPI.Enums.Callbacks.POST_AFTER_HEALTH_ICON_RENDER, playertype, player, key, playerSlot, i, renderInfo)
+						CustomHealthAPI.PersistentData.PreventResyncing = CustomHealthAPI.PersistentData.PreventResyncing - 1
+					end
+					if shouldQueueRenders then
+						table.insert(queuedRenders, func)
+					else
+						func()
+					end
 					
 					totalIconsRendered = totalIconsRendered + 1
 					totalIconsOffset = totalIconsOffset + ((offsetedBy > 0 and 1) or 0)
@@ -1613,7 +1701,7 @@ function CustomHealthAPI.Helper.RenderAfterHealthIcons(player, playerSlot, rende
 	return totalIconsRendered, totalIconsOffset
 end
 
-function CustomHealthAPI.Helper.RunPreRenderLivesCallback(iter, player, numLives, isChance, ignoredHealth)
+function CustomHealthAPI.Helper.RunPreRenderLivesCallback(iter, player, numLives, isChance, ignoredHealth, playerSlot, numRowsRendered, numColumnsRendered)
 	local iterator = iter
 	if iterator == nil then
 		local t = Isaac.GetCallbacks(CustomHealthAPI.Enums.Callbacks.PRE_RENDER_LIVES)
@@ -1629,7 +1717,7 @@ function CustomHealthAPI.Helper.RunPreRenderLivesCallback(iter, player, numLives
 	local returnTable = {}
 	for callback in iterator do
 		if not callback.Param or callback.Param == playerType then
-			local ret = callback.Function(callback.Mod, player, numLives, isChance, ignoredHealth)
+			local ret = callback.Function(callback.Mod, player, numLives, isChance, ignoredHealth, playerSlot, numRowsRendered, numColumnsRendered)
 			if ret ~= nil then
 				if ret.Prevent == true then
 					returnTable.Prevent = ret.Prevent
@@ -1652,6 +1740,14 @@ function CustomHealthAPI.Helper.RunPreRenderLivesCallback(iter, player, numLives
 				end
 				if ret.Offset ~= nil then
 					returnTable.Offset = ret.Offset
+				end
+				if ret.NumRowsRendered ~= nil then
+					numRowsRendered = ret.NumRowsRendered
+					returnTable.NumRowsRendered = ret.NumRowsRendered
+				end
+				if ret.NumColumnsRendered ~= nil then
+					numColumnsRendered = ret.NumColumnsRendered
+					returnTable.NumColumnsRendered = ret.NumColumnsRendered
 				end
 			end
 		end
@@ -1709,7 +1805,7 @@ function CustomHealthAPI.Helper.RenderLives(player, playerSlot, renderOffset, to
 	local ignoredHealth = 0
 	local overrideLivesCheck = false
 	CustomHealthAPI.PersistentData.PreventResyncing = CustomHealthAPI.PersistentData.PreventResyncing + 1
-	local returnTable = CustomHealthAPI.Helper.RunPreRenderLivesCallback(nil, player, numLives, isChance, ignoredHealth)
+	local returnTable = CustomHealthAPI.Helper.RunPreRenderLivesCallback(nil, player, numLives, isChance, ignoredHealth, playerSlot, numRowsRendered, numColumnsRendered)
 	if returnTable ~= nil then
 		if returnTable.Prevent == true then
 			CustomHealthAPI.PersistentData.PreventResyncing = CustomHealthAPI.PersistentData.PreventResyncing - 1
@@ -1729,6 +1825,12 @@ function CustomHealthAPI.Helper.RenderLives(player, playerSlot, renderOffset, to
 		end
 		if returnTable.Offset ~= nil then
 			renderOffset = returnTable.Offset
+		end
+		if returnTable.NumRowsRendered ~= nil then
+			numRowsRendered = returnTable.NumRowsRendered
+		end
+		if returnTable.NumColumnsRendered ~= nil then
+			numColumnsRendered = returnTable.NumColumnsRendered
 		end
 	end
 	CustomHealthAPI.PersistentData.PreventResyncing = CustomHealthAPI.PersistentData.PreventResyncing - 1
@@ -1891,9 +1993,6 @@ function CustomHealthAPI.Helper.RenderBelowHealthIcons(player, playerSlot, rende
 		CustomHealthAPI.PersistentData.PreventResyncing = CustomHealthAPI.PersistentData.PreventResyncing + 1
 		local returnTable = CustomHealthAPI.Helper.RunBelowHealthIconRenderCallback(nil, player, key, playerSlot, (index / maxColumns) + rowOffset, renderInfo)
 		if type(returnTable) == "table" then
-			if returnTable.Row ~= nil then
-				rowOffset = returnTable.Row - (index / maxColumns)
-			end
 			if returnTable.Flip ~= nil then
 				renderInfo.Flip = returnTable.Flip
 			end
@@ -1902,6 +2001,9 @@ function CustomHealthAPI.Helper.RenderBelowHealthIcons(player, playerSlot, rende
 			end
 			if returnTable.Color ~= nil then
 				renderInfo.Color = returnTable.Color
+			end
+			if returnTable.Row ~= nil then
+				rowOffset = returnTable.Row - (index / maxColumns)
 			end
 			if returnTable.Offset ~= nil then
 				renderInfo.ExtraOffset = returnTable.Offset
@@ -1980,7 +2082,11 @@ end
 CustomHealthAPI.Enums.RunCallbackFuncs[CustomHealthAPI.Enums.Callbacks.PRE_RENDER_HP_BAR] = CustomHealthAPI.Helper.RunPreRenderHpBarCallback
 
 function CustomHealthAPI.Helper.RenderPlayerHPBar(truePlayer, playerSlot, renderOffset, renderingThroughTwin, ignoreCurse, flip, scale, color)
-	local player = truePlayer	
+	local player = truePlayer.ToPlayer and truePlayer:ToPlayer() or truePlayer -- Allows sending base entities
+	if not player then return end
+	scale = scale or Vector.One
+	color = color or Color(1, 1, 1)
+	
 	local playertype = player:GetPlayerType()
 	if not renderingThroughTwin and CustomHealthAPI.PersistentData.RenderTwinBelowMain[playertype] then
 		Isaac.RunCallbackWithParam(CustomHealthAPI.Enums.Callbacks.PRE_CHECK_SWAP_TWIN_RENDERING, playertype, player)
@@ -1991,11 +2097,9 @@ function CustomHealthAPI.Helper.RenderPlayerHPBar(truePlayer, playerSlot, render
 		end
 	end
 	
-	local hasUnknownCurse = not ignoreCurse and Game():GetLevel():GetCurses() & LevelCurse.CURSE_OF_THE_UNKNOWN ~= 0
+	local hasUnknownCurse = not ignoreCurse and (Game():GetLevel():GetCurses() & LevelCurse.CURSE_OF_THE_UNKNOWN ~= 0)
 	local playerSlot = playerSlot
 	local renderOffset = renderOffset or Vector.Zero
-	local scale = scale or Vector.One
-	local color = color or Color()
 	if not hasUnknownCurse then
 		local prevent = nil
 		CustomHealthAPI.PersistentData.PreventResyncing = CustomHealthAPI.PersistentData.PreventResyncing + 1
@@ -2016,11 +2120,10 @@ function CustomHealthAPI.Helper.RenderPlayerHPBar(truePlayer, playerSlot, render
 		if prevent then return nil, 0, 0 end
 	end
 
-	local maxColumns = 6
+	local maxColumns = CustomHealthAPI.Constants.HEARTS_PER_ROW > 0 and CustomHealthAPI.Constants.HEARTS_PER_ROW or 6
 	if not REPENTANCE_PLUS and playerSlot ~= 0 and playerSlot ~= 4 then
 		maxColumns = 3
 	end
-	if CustomHealthAPI.Constants.HEARTS_PER_ROW > 0 then maxColumns = CustomHealthAPI.Constants.HEARTS_PER_ROW end
 	local isFadedHealth = CustomHealthAPI.Helper.CheckFadedHealth(player, false)
 	local onBottomOfScreen = playerSlot > 0 and (playerSlot % 4 == 2 or playerSlot % 4 == 3 or (playerSlot % 4 == 0 and not (REPENTANCE_PLUS and CustomHealthAPI.PersistentData.NumOccupiedPlayerHUDs > 3)))
 
@@ -2080,7 +2183,7 @@ function CustomHealthAPI.Helper.RenderPlayerHPBar(truePlayer, playerSlot, render
 				end
 			end
 			
-			renderOffset = renderOffset - Vector(0, CustomHealthAPI.Constants.HEART_PIXEL_HEIGHT_DEFAULT * scale.Y * math.max(0, numRows - 2) + ((belowHealthRows > 0 and doExtraBelowHealthOffset and 2) or 0))
+			renderOffset = renderOffset - Vector(0, (CustomHealthAPI.Constants.HEART_PIXEL_HEIGHT_DEFAULT * scale.Y) * math.max(0, numRows - 2) + ((belowHealthRows > 0 and doExtraBelowHealthOffset and 2) or 0))
 		end
 	end
 	

@@ -10,9 +10,7 @@ end
 table.insert(CustomHealthAPI.CallbacksToRemove, CustomHealthAPI.Helper.RemovePreUseClickerCallback)
 
 function CustomHealthAPI.Mod:PreUseClickerCallback(collectible, rng, player)
-	CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-	CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-	CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+	CustomHealthAPI.Helper.CheckSavedata(player)
 	CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 	CustomHealthAPI.Helper.PreChangePlayerType(player, nil, true)
 end

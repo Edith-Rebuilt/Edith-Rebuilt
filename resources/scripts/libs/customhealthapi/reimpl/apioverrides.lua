@@ -655,9 +655,7 @@ CustomHealthAPI.Helper.HookFunctions.AddCollectible = function(player, item, cha
 	
 	if CustomHealthAPI then
 		if not (CustomHealthAPI.Helper.PlayerIsIgnored(player) or REPENTOGON) then
-			CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-			CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-			CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+			CustomHealthAPI.Helper.CheckSavedata(player)
 			CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 		end
 		
@@ -860,9 +858,7 @@ end
 
 CustomHealthAPI.Helper.HookFunctions.ChangePlayerType = function(player, playertype, ...)
 	if CustomHealthAPI and not CustomHealthAPI.Helper.PlayerIsIgnored(player) then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		if isEvaluateCacheFunction <= 0 then
 			CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 		end
@@ -874,9 +870,7 @@ end
 
 CustomHealthAPI.Helper.HookFunctions.EvaluateItems = function(player, ...)
 	if not CustomHealthAPI.Helper.PlayerIsIgnored(player) then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 	end
 	
 	isEvaluateCacheFunction = isEvaluateCacheFunction + 1
@@ -892,9 +886,7 @@ CustomHealthAPI.Helper.HookFunctions.GetBlackHearts = function(player, ...)
 	end
 	
 	if CustomHealthAPI and not CustomHealthAPI.Helper.PlayerIsIgnored(player) then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		if isEvaluateCacheFunction <= 0 then
 			CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 		end
@@ -932,9 +924,7 @@ CustomHealthAPI.Helper.HookFunctions.GetBoneHearts = function(player, ...)
 	end
 	
 	if CustomHealthAPI and not CustomHealthAPI.Helper.PlayerIsIgnored(player) then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		if isEvaluateCacheFunction <= 0 then
 			CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 		end
@@ -986,9 +976,7 @@ CustomHealthAPI.Helper.HookFunctions.GetBrokenHearts = function(player, ...)
 	end
 	
 	if CustomHealthAPI and not CustomHealthAPI.Helper.PlayerIsIgnored(player) then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		if isEvaluateCacheFunction <= 0 then
 			CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 		end
@@ -1010,9 +998,7 @@ CustomHealthAPI.Helper.HookFunctions.GetEffectiveMaxHearts = function(player, ..
 			return 0
 		end
 	
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		if isEvaluateCacheFunction <= 0 then
 			CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 		end
@@ -1030,9 +1016,7 @@ CustomHealthAPI.Helper.HookFunctions.GetEternalHearts = function(player, ...)
 	end
 	
 	if CustomHealthAPI and not CustomHealthAPI.Helper.PlayerIsIgnored(player) then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		if isEvaluateCacheFunction <= 0 then
 			CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 		end
@@ -1056,9 +1040,7 @@ CustomHealthAPI.Helper.HookFunctions.GetGoldenHearts = function(player, ...)
 	end
 	
 	if CustomHealthAPI and not CustomHealthAPI.Helper.PlayerIsIgnored(player) then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		if isEvaluateCacheFunction <= 0 then
 			CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 		end
@@ -1092,9 +1074,7 @@ CustomHealthAPI.Helper.HookFunctions.GetHearts = function(player, ...)
 	end
 	
 	if CustomHealthAPI and not CustomHealthAPI.Helper.PlayerIsIgnored(player) then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		if isEvaluateCacheFunction <= 0 then
 			CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 		end
@@ -1112,9 +1092,7 @@ CustomHealthAPI.Helper.HookFunctions.GetMaxHearts = function(player, ...)
 	end
 	
 	if CustomHealthAPI and not CustomHealthAPI.Helper.PlayerIsIgnored(player) then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		if isEvaluateCacheFunction <= 0 then
 			CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 		end
@@ -1132,9 +1110,7 @@ CustomHealthAPI.Helper.HookFunctions.GetRottenHearts = function(player, ...)
 	end
 	
 	if CustomHealthAPI and not CustomHealthAPI.Helper.PlayerIsIgnored(player) then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		if isEvaluateCacheFunction <= 0 then
 			CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 		end
@@ -1152,9 +1128,7 @@ CustomHealthAPI.Helper.HookFunctions.GetSoulHearts = function(player, ...)
 	end
 	
 	if CustomHealthAPI and not CustomHealthAPI.Helper.PlayerIsIgnored(player) then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		if isEvaluateCacheFunction <= 0 then
 			CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 		end
@@ -1172,9 +1146,7 @@ CustomHealthAPI.Helper.HookFunctions.HasFullHearts = function(player, ...)
 	end
 	
 	if CustomHealthAPI and not CustomHealthAPI.Helper.PlayerIsIgnored(player) then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		if isEvaluateCacheFunction <= 0 then
 			CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 		end
@@ -1211,9 +1183,7 @@ CustomHealthAPI.Helper.HookFunctions.HasFullHeartsAndSoulHearts = function(playe
 	end
 	
 	if CustomHealthAPI and not CustomHealthAPI.Helper.PlayerIsIgnored(player) then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		if isEvaluateCacheFunction <= 0 then
 			CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 		end
@@ -1236,9 +1206,7 @@ CustomHealthAPI.Helper.HookFunctions.IsBlackHeart = function(player, heart, ...)
 	end
 	
 	if CustomHealthAPI and not CustomHealthAPI.Helper.PlayerIsIgnored(player) then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		if isEvaluateCacheFunction <= 0 then
 			CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 		end

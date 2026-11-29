@@ -5,58 +5,8 @@ local overlayHealthLayerFlags = {}
 local afterHealthIconOrder = nil
 local belowHealthIconOrder = nil
 
--- Returns the masks set / layer for the given key.
--- The key's specific mask is included within this mask set.
-function CustomHealthAPI.Helper.GetMaskSetForKey(player, key)
-	local data = CustomHealthAPI.Helper.GetSavedata(player)
-	local healthDef = CustomHealthAPI.PersistentData.HealthDefinitions[key]
-	if healthDef.Type == CustomHealthAPI.Enums.HealthTypes.RED then
-		return data.RedHealthMasks
-	elseif healthDef.Type == CustomHealthAPI.Enums.HealthTypes.OVERLAY then
-		return data.OverlayHealthMaskLayers[healthDef.OverlayLayerIndex]
-	else--if healthDef.Type == CustomHealthAPI.Enums.HealthTypes.SOUL or healthDef.Type == CustomHealthAPI.Enums.HealthTypes.CONTAINER then
-		return data.OtherHealthMasks
-	end
-end
-
--- Returns the specific mask that contains the given key.
-function CustomHealthAPI.Helper.GetMaskForKey(player, key)
-	local healthDef = CustomHealthAPI.PersistentData.HealthDefinitions[key]
-	return CustomHealthAPI.Helper.GetMaskSetForKey(player, key)[healthDef.MaskIndex]
-end
-
--- Returns an iterator function for traversing a set of health masks. Optional boolean to traverse backwards.
-function CustomHealthAPI.Helper.GetHealthMasksIterator(maskSet, backwards)
-	local maskIndex = backwards and #maskSet or 1
-	local mask = maskSet[maskIndex] or {}
-	local healthIndex = backwards and #mask or 1
-	
-	local step = backwards and -1 or 1
-	
-	local i = 0
-	
-	return function()
-		if not mask then return end
-		while not mask[healthIndex] do
-			maskIndex = maskIndex + step
-			mask = maskSet[maskIndex]
-			if not mask then
-				return
-			end
-			healthIndex = backwards and #mask or 1
-		end
-		local retHealth = mask[healthIndex]
-		local retHealthIdx = healthIndex
-		healthIndex = healthIndex + step
-		i = i + 1
-		return maskIndex, retHealthIdx, retHealth, i
-	end
-end
-
 function CustomHealthAPI.Library.GetHealthInOrder(player, ignoreResyncing, ignoreCache)
-	CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-	CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-	CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+	CustomHealthAPI.Helper.CheckSavedata(player)
 	if ignoreResyncing then
 		CustomHealthAPI.Helper.FinishDamageDesync(player)
 	else
@@ -117,6 +67,54 @@ function CustomHealthAPI.Library.GetHealthInOrder(player, ignoreResyncing, ignor
 	
 	data.Cached.HealthInOrder = healthOrder
 	return healthOrder
+end
+
+-- Returns the masks set / layer for the given key.
+-- The key's specific mask is included within this mask set.
+function CustomHealthAPI.Helper.GetMaskSetForKey(player, key)
+	local data = CustomHealthAPI.Helper.GetSavedata(player)
+	local healthDef = CustomHealthAPI.PersistentData.HealthDefinitions[key]
+	if healthDef.Type == CustomHealthAPI.Enums.HealthTypes.RED then
+		return data.RedHealthMasks
+	elseif healthDef.Type == CustomHealthAPI.Enums.HealthTypes.OVERLAY then
+		return data.OverlayHealthMaskLayers[healthDef.OverlayLayerIndex]
+	else--if healthDef.Type == CustomHealthAPI.Enums.HealthTypes.SOUL or healthDef.Type == CustomHealthAPI.Enums.HealthTypes.CONTAINER then
+		return data.OtherHealthMasks
+	end
+end
+
+-- Returns the specific mask that contains the given key.
+function CustomHealthAPI.Helper.GetMaskForKey(player, key)
+	local healthDef = CustomHealthAPI.PersistentData.HealthDefinitions[key]
+	return CustomHealthAPI.Helper.GetMaskSetForKey(player, key)[healthDef.MaskIndex]
+end
+
+-- Returns an iterator function for traversing a set of health masks. Optional boolean to traverse backwards.
+function CustomHealthAPI.Helper.GetHealthMasksIterator(maskSet, backwards)
+	local maskIndex = backwards and #maskSet or 1
+	local mask = maskSet[maskIndex] or {}
+	local healthIndex = backwards and #mask or 1
+	
+	local step = backwards and -1 or 1
+	
+	local i = 0
+	
+	return function()
+		if not mask then return end
+		while not mask[healthIndex] do
+			maskIndex = maskIndex + step
+			mask = maskSet[maskIndex]
+			if not mask then
+				return
+			end
+			healthIndex = backwards and #mask or 1
+		end
+		local retHealth = mask[healthIndex]
+		local retHealthIdx = healthIndex
+		healthIndex = healthIndex + step
+		i = i + 1
+		return maskIndex, retHealthIdx, retHealth, i
+	end
 end
 
 function CustomHealthAPI.Helper.GetOverlayFlagForHealth(key, containsRedHealth)

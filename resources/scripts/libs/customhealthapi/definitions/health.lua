@@ -152,58 +152,6 @@ CustomHealthAPI.Library.RegisterHealthOverlay("GOLDEN_HEART",
 	 CollectSound = SoundEffect.SOUND_GOLD_HEART,
 	 IgnoreBleeding = true})
 
-function CustomHealthAPI.Helper.RunPreRenderHolyMantleCallback(iter, player, healthIndex, extraOffset, flip, scale, color)
-	local iterator = iter
-	if iterator == nil then
-		local t = Isaac.GetCallbacks(CustomHealthAPI.Enums.Callbacks.PRE_RENDER_HOLY_MANTLE)
-		local k = nil
-		iterator = function()
-			local v
-			k, v = next(t, k)
-			return v
-		end
-	end
-	
-	local playerType = player:GetPlayerType()
-	local returnTable = {}
-	for callback in iterator do
-		if not callback.Param or callback.Param == playerType then
-			local ret = callback.Function(callback.Mod, player, healthIndex, extraOffset, flip, scale, color)
-			if ret ~= nil then
-				if ret.Index ~= nil then
-					healthIndex = ret.Index
-					returnTable.Index = ret.Index
-				end
-				if ret.Offset ~= nil then
-					extraOffset = ret.Offset
-					returnTable.Offset = ret.Offset
-				end
-				if ret.AnimationFilename ~= nil then
-					returnTable.AnimationFilename = ret.AnimationFilename
-				end
-				if ret.AnimationName ~= nil then
-					returnTable.AnimationName = ret.AnimationName
-				end
-				if ret.Scale ~= nil then
-					returnTable.Scale = ret.Scale
-				end
-				if ret.Flip ~= nil then
-					returnTable.Flip = ret.Flip
-				end
-				if ret.Color ~= nil then
-					returnTable.Color = ret.Color
-				end
-				if ret.Prevent == true then
-					returnTable.Prevent = true
-					break
-				end
-			end
-		end
-	end
-	return returnTable
-end
-CustomHealthAPI.Enums.RunCallbackFuncs[CustomHealthAPI.Enums.Callbacks.PRE_RENDER_HOLY_MANTLE] = CustomHealthAPI.Helper.RunPreRenderHolyMantleCallback
-
 CustomHealthAPI.Library.RegisterAfterHealthIcon("HOLY_MANTLE", 
 	{SortOrder = 0,
 	 ShouldRenderFunc = function(player)
@@ -257,8 +205,8 @@ CustomHealthAPI.Library.RegisterAfterHealthIcon("HOLY_MANTLE",
 		for i = math.min(#mantlesToRender, numMantlesToRender), 1, -1 do
 			local filename = mantlesToRender[i].Filename
 			local animname = mantlesToRender[i].Animname
-			local color = renderInfo.Color or Color()
-			color.A = ((renderInfo.Color and renderInfo.Color.A) or 1) / i
+			local color = (renderInfo.Color and Color.Lerp(renderInfo.Color, renderInfo.Color, 1)) or Color(1, 1, 1)
+			color.A = color.A / i
 			local scale = renderInfo.Scale or Vector.One
 			local flip = renderInfo.Flip
 			

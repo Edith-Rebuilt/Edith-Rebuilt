@@ -656,9 +656,7 @@ end
 function CustomHealthAPI.Helper.HandleBasegameHealthStateUpdate(player, updateFunc)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
 	end
 	--local otherMasks = data.OtherHealthMasks or {} // Removed, not used
@@ -691,6 +689,16 @@ function CustomHealthAPI.Helper.HandleBasegameHealthStateUpdate(player, updateFu
 		end
 	end
 	
+	local phud = REPENTOGON and REPENTOGON.MeetsVersion("1.1.3") and player:GetPlayerHUD()
+	local flashTimers = nil
+	if phud then
+		flashTimers = {
+			Red = phud:GetFlashRedHearts(),
+			Soul = phud:GetFlashSoulHearts(),
+			Gold = phud:GetFlashGoldHearts(),
+		}
+	end
+	
 	--CustomHealthAPI.Helper.ClearBasegameHealth(player)
 	CustomHealthAPI.Helper.ClearBasegameSoulHealth(player) -- Temporary handling of soul HP until something can be figured out in regards to soul/black health order
 	                                                       -- that is compatible with the ADD_HEARTS functions; will probably be permanent for the non-REPENTOGON
@@ -706,6 +714,12 @@ function CustomHealthAPI.Helper.HandleBasegameHealthStateUpdate(player, updateFu
 	updateFunc(player)
 	
 	-- after update
+	if phud and flashTimers then
+		phud:SetFlashRedHearts(flashTimers.Red)
+		phud:SetFlashSoulHearts(flashTimers.Soul)
+		phud:SetFlashGoldHearts(flashTimers.Gold)
+	end
+	
 	player:GetEffects():AddNullEffect(NullItemID.ID_SPIRIT_SHACKLES_DISABLED, true, shacklesDisabled)
 		
 	for i = 2, 0, -1 do
@@ -738,11 +752,10 @@ function CustomHealthAPI.Helper.UpdateBasegameHealthState(player)
 	
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
 	end
+
 	local otherMasks = data.OtherHealthMasks or {}
 	
 	data.Cached = {}
@@ -979,11 +992,10 @@ end
 function CustomHealthAPI.Helper.EmptyAllHealth(player)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
 	end
+
 	local redMasks = data.RedHealthMasks or {}
 	local otherMasks = data.OtherHealthMasks or {}
 	
@@ -1075,6 +1087,12 @@ function CustomHealthAPI.Helper.GetSavedata(player, init)
 	return data.CustomHealthAPISavedata
 end
 
+function CustomHealthAPI.Helper.CheckSavedata(player)
+	CustomHealthAPI.Helper.CheckIfHealthOrderSet()
+	CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
+	CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+end
+
 function CustomHealthAPI.Helper.HasSavedata(player)
 	return CustomHealthAPI.Helper.GetEntityData(player).CustomHealthAPISavedata ~= nil
 end
@@ -1087,11 +1105,10 @@ function CustomHealthAPI.Helper.ClearSavedata(player)
 	CustomHealthAPI.Helper.GetEntityData(player).CustomHealthAPISavedata = nil
 end
 
-function CustomHealthAPI.Helper.ResetSavedata(player, savedata)
+function CustomHealthAPI.Helper.ResetSavedata(player)
 	CustomHealthAPI.Helper.ClearSavedata(player)
 	return CustomHealthAPI.Helper.GetSavedata(player, true)
 end
-
 
 function CustomHealthAPI.Helper.GetOtherData(player)
 	local data = CustomHealthAPI.Helper.GetEntityData(player)
@@ -1108,7 +1125,6 @@ end
 function CustomHealthAPI.Helper.ClearOtherData(player)
 	CustomHealthAPI.Helper.GetEntityData(player).CustomHealthAPIOtherData = nil
 end
-
 
 function CustomHealthAPI.Helper.GetPersistentData(player, init)
 	local data = CustomHealthAPI.Helper.GetEntityData(player)

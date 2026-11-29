@@ -1,13 +1,10 @@
-local version = 0.967
+-- sorry for the lack of documentation atm
+-- this isn't version 1.0 for a reason
 
-local root = "resources.scripts.libs.customhealthapi." -- Replace with the location of the 'customhealthapi' folder in your mod (e.g. "modscripts.dependencies.customhealthapi.")
-local modname = "Custom Health API (Edith Rebuilt)" -- Replace with "Custom Health API" + the name of your mod (e.g. "Custom Health API (My Cool Isaac Mod)"
-local modinitials = "ER" -- Replace with the initials of your mod (e.g. "MCIM")
-
--- Example of above (from Fiend Folio):
--- local root = "ffscripts.customhealthapi."
--- local modname = "Custom Health API (Fiend Folio)"
--- local modinitials = "FF"
+local version = 0.969
+local root = "resources.scripts.libs.customhealthapi."
+local modname = "Custom Health API (Edith: Rebuilt)"
+local modinitials = "ERB"
 
 CustomHealthAPI = CustomHealthAPI or {}
 

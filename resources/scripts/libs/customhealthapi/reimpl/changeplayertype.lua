@@ -83,9 +83,9 @@ function CustomHealthAPI.Helper.PreChangePlayerType(player, playertype, dontManu
 	
 	local soulCharges = player:GetSoulCharge()
 	if oldplayertype == PlayerType.PLAYER_THEFORGOTTEN then
-		CustomHealthAPI.Helper.HandleHealthOnConvertFromForgotten(player, playertype)
+		CustomHealthAPI.Helper.HandleHealthOnConvertFromForgotten(player)
 	elseif oldplayertype == PlayerType.PLAYER_THESOUL then
-		CustomHealthAPI.Helper.HandleHealthOnConvertFromTheSoul(player, playertype)
+		CustomHealthAPI.Helper.HandleHealthOnConvertFromTheSoul(player)
 	elseif oldplayertype == PlayerType.PLAYER_THEFORGOTTEN_B or oldplayertype == PlayerType.PLAYER_JACOB then
 		CustomHealthAPI.Helper.HandleHealthOnConvertFromTwin(player)
 	end
@@ -120,10 +120,12 @@ function CustomHealthAPI.Helper.PostChangePlayerType(player, playertype)
 	
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+	end
+	if data == nil then
+		Isaac.RunCallbackWithParam(CustomHealthAPI.Enums.Callbacks.POST_CHANGE_PLAYER_TYPE, playertype, player)
+		return 
 	end
 	CustomHealthAPI.Helper.GetSavedata(player).PlayerType = playertype
 	
@@ -154,11 +156,10 @@ end
 function CustomHealthAPI.Helper.RestrictBrokenHearts(player, limit)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
 	end
+	if data == nil then return end
 	local otherMasks = data.OtherHealthMasks or {}
 
 	while CustomHealthAPI.Helper.GetTotalBrokenHP(player, true) > limit do
@@ -194,11 +195,10 @@ end
 function CustomHealthAPI.Helper.RestrictBoneHearts(player)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
 	end
+	if data == nil then return end
 	local otherMasks = data.OtherHealthMasks or {}
 
 	while CustomHealthAPI.Helper.GetRoomForOtherKeys(player) < 0 and 
@@ -239,11 +239,10 @@ end
 function CustomHealthAPI.Helper.RestrictSoulHearts(player)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
 	end
+	if data == nil then return end
 	local otherMasks = data.OtherHealthMasks or {}
 
 	while CustomHealthAPI.Helper.GetRoomForOtherKeys(player) < 0 and 
@@ -281,11 +280,10 @@ end
 function CustomHealthAPI.Helper.RestrictHeartContainers(player)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
 	end
+	if data == nil then return end
 	local otherMasks = data.OtherHealthMasks or {}
 
 	while CustomHealthAPI.Helper.GetRoomForOtherKeys(player) < 0 and 
@@ -326,11 +324,10 @@ end
 function CustomHealthAPI.Helper.RestrictRedHearts(player)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
 	end
+	if data == nil then return end
 	local redMasks = data.RedHealthMasks or {}
 	
 	while CustomHealthAPI.Helper.GetTotalRedHP(player, true, nil, true) > CustomHealthAPI.Helper.GetRedCapacity(player) do
@@ -406,11 +403,10 @@ function CustomHealthAPI.Helper.HandleHealthOnConvertToForgotten(player, soulCha
 	-- convert containers to bone hearts, refund bone if necessary, give all soul hearts to subplayer (if they exist)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
 	end
+	if data == nil then return end
 	
 	-- initialize subplayer
 	local subplayer = player:GetSubPlayer()
@@ -490,11 +486,10 @@ function CustomHealthAPI.Helper.HandleHealthOnConvertToTheSoul(player, soulCharg
 	-- remove all containers, refund soul if necessary, give all red hearts and bone hearts + 2 to subplayer (if they exist)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
 	end
+	if data == nil then return end
 	
 	-- initialize subplayer and give red hearts to them
 	local subplayer = player:GetSubPlayer()
@@ -564,11 +559,10 @@ function CustomHealthAPI.Helper.HandleHealthOnConvertToBethany(player, soulCharg
 	-- convert soul hearts to soul charges, refund full container if necessary
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
 	end
+	if data == nil then return end
 	
 	-- clear current soul charge
 	player:AddSoulCharge(-1 * player:GetSoulCharge())
@@ -617,23 +611,22 @@ function CustomHealthAPI.Helper.HandleHealthOnConvertToJacobEsau(player, soulCha
 		
 		local data = CustomHealthAPI.Helper.GetSavedata(player)
 		if not data then
-			CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-			CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-			CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+			CustomHealthAPI.Helper.CheckSavedata(player)
 			data = CustomHealthAPI.Helper.GetSavedata(player)
 		end
-		local redMasks = data.RedHealthMasks or {}
-		local otherMasks = data.OtherHealthMasks or {}
 		
 		-- initialize other twin
 		CustomHealthAPI.Helper.InitializeEmptyHealthMasks(twin)
 		local tdata = CustomHealthAPI.Helper.GetSavedata(twin)
 		if not tdata then
-			CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-			CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(twin)
-			CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(twin)
+			CustomHealthAPI.Helper.CheckSavedata(twin)
 			tdata = CustomHealthAPI.Helper.GetSavedata(twin)
 		end
+		
+		if data == nil or tdata == nil then return end
+		
+		local redMasks = data.RedHealthMasks or {}
+		local otherMasks = data.OtherHealthMasks or {}
 		local twinRedMasks = tdata.RedHealthMasks
 		local twinOtherMasks = tdata.OtherHealthMasks
 		
@@ -982,11 +975,10 @@ function CustomHealthAPI.Helper.HandleHealthOnConvertToSoulHpPlayer(player, soul
 	-- remove all containers and red, refund half a soul heart if necessary
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
 	end
+	if data == nil then return end
 	
 	-- clear red hearts
 	local redMasks = data.RedHealthMasks or {}
@@ -1035,11 +1027,10 @@ end
 function CustomHealthAPI.Helper.HandleHealthOnConvertToGeneric(player, soulCharges)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
 	end
+	if data == nil then return end
 	local redMasks = data.RedHealthMasks or {}
 	local otherMasks = data.OtherHealthMasks or {}
 	
@@ -1067,23 +1058,20 @@ function CustomHealthAPI.Helper.HandleHealthOnConvertToGeneric(player, soulCharg
 	if subplayer then CustomHealthAPI.Helper.UpdateBasegameHealthState(subplayer) end
 end
 
-function CustomHealthAPI.Helper.HandleHealthOnConvertFromForgotten(player, playertype)
+function CustomHealthAPI.Helper.HandleHealthOnConvertFromForgotten(player)
 	local subplayer = player:GetSubPlayer()
 	if subplayer then
 		local data = CustomHealthAPI.Helper.GetSavedata(player)
 		if not data then
-			CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-			CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-			CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+			CustomHealthAPI.Helper.CheckSavedata(player)
 			data = CustomHealthAPI.Helper.GetSavedata(player)
 		end
 		local sdata = CustomHealthAPI.Helper.GetSavedata(subplayer)
 		if not sdata then
-			CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-			CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(subplayer)
-			CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(subplayer)
+			CustomHealthAPI.Helper.CheckSavedata(subplayer)
 			sdata = CustomHealthAPI.Helper.GetSavedata(subplayer)
 		end
+		if data == nil or sdata == nil then return end
 		local otherMasksOfPlayer = data.OtherHealthMasks or {}
 		local otherMasksOfSubplayer = sdata.OtherHealthMasks or {}
 		
@@ -1118,23 +1106,20 @@ function CustomHealthAPI.Helper.HandleHealthOnConvertFromForgotten(player, playe
 	end
 end
 
-function CustomHealthAPI.Helper.HandleHealthOnConvertFromTheSoul(player, playertype)
+function CustomHealthAPI.Helper.HandleHealthOnConvertFromTheSoul(player)
 	local subplayer = player:GetSubPlayer()
 	if subplayer then
 		local data = CustomHealthAPI.Helper.GetSavedata(player)
 		if not data then
-			CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-			CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-			CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+			CustomHealthAPI.Helper.CheckSavedata(player)
 			data = CustomHealthAPI.Helper.GetSavedata(player)
 		end
 		local sdata = CustomHealthAPI.Helper.GetSavedata(subplayer)
 		if not sdata then
-			CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-			CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(subplayer)
-			CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(subplayer)
+			CustomHealthAPI.Helper.CheckSavedata(subplayer)
 			sdata = CustomHealthAPI.Helper.GetSavedata(subplayer)
 		end
+		if data == nil or sdata == nil then return end
 		local otherMasksOfPlayer = data.OtherHealthMasks or {}
 		local otherMasksOfSubplayer = sdata.OtherHealthMasks or {}
 		
@@ -1184,11 +1169,10 @@ function CustomHealthAPI.Helper.HandleHealthOnConvertFromTwin(player)
 	if twin then
 		local data = CustomHealthAPI.Helper.GetSavedata(player)
 		if not data then
-			CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-			CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-			CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+			CustomHealthAPI.Helper.CheckSavedata(player)
 			data = CustomHealthAPI.Helper.GetSavedata(player)
 		end
+		if data == nil then return end
 		
 		local twintype = twin:GetPlayerType()
 		if twintype == PlayerType.PLAYER_KEEPER or twintype == PlayerType.PLAYER_KEEPER_B then
@@ -1227,11 +1211,10 @@ function CustomHealthAPI.Helper.HandleHealthOnConvertFromTwin(player)
 		else
 			local tdata = CustomHealthAPI.Helper.GetSavedata(twin)
 			if not tdata then
-				CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-				CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(twin)
-				CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(twin)
+				CustomHealthAPI.Helper.CheckSavedata(twin)
 				tdata = CustomHealthAPI.Helper.GetSavedata(twin)
 			end
+			if tdata == nil then return end
 			local redMasksOfTwin = tdata.RedHealthMasks or {}
 			local otherMasksOfTwin = tdata.OtherHealthMasks or {}
 			

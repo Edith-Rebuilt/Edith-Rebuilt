@@ -11,9 +11,7 @@ end
 table.insert(CustomHealthAPI.CallbacksToRemove, CustomHealthAPI.Helper.RemoveBedSleepEffectCallback)
 
 function CustomHealthAPI.Mod:BedSleepEffectCallback(player, bed)
-	CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-	CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-	CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+	CustomHealthAPI.Helper.CheckSavedata(player)
 	
 	if CustomHealthAPI.Helper.PlayerIsIgnored(player) then 
 		return

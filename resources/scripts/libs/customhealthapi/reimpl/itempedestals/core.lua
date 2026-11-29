@@ -266,38 +266,63 @@ function CustomHealthAPI.Helper.HandleCollectibleHP(player, item)
 		--manuallyHandleTransformations = true
 	elseif item == CollectibleType.COLLECTIBLE_DEAD_CAT then
 		local needToUpdateState = false
+		
 		if CustomHealthAPI.Helper.PlayerIsHealthless(player) then
 			-- do nothing
-		elseif CustomHealthAPI.Helper.PlayerIsSoulHeartOnly(player) then
-			while CustomHealthAPI.Helper.GetTotalSoulHP(player, true) > 2 do
-				CustomHealthAPI.Helper.UpdateHealthMasks(player, "SOUL_HEART", -1)
-				needToUpdateState = true
-			end
-			while CustomHealthAPI.Helper.GetTotalSoulHP(player, true) < 2 do
-				CustomHealthAPI.Helper.UpdateHealthMasks(player, "SOUL_HEART", 1)
-				needToUpdateState = true
-			end
-		elseif CustomHealthAPI.Helper.PlayerIsBoneHeartOnly(player) then
-			while CustomHealthAPI.Helper.GetTotalBoneHP(player, true) > 1 do
-				CustomHealthAPI.Helper.UpdateHealthMasks(player, "BONE_HEART", -1)
-				needToUpdateState = true
-			end
-			while CustomHealthAPI.Helper.GetTotalBoneHP(player, true) < 1 do
-				CustomHealthAPI.Helper.UpdateHealthMasks(player, "BONE_HEART", 1)
-				needToUpdateState = true
-			end
 		else
-			while CustomHealthAPI.Helper.GetTotalMaxHP(player) > 2 do
-				CustomHealthAPI.Helper.UpdateHealthMasks(player, "EMPTY_HEART", -2, nil, true)
-				needToUpdateState = true
+			local key = "EMPTY_HEART"
+			if CustomHealthAPI.Helper.PlayerIsSoulHeartOnly(player) then
+				key = CustomHealthAPI.Helper.GetConvertedMaxHealthType(player)
+			elseif CustomHealthAPI.Helper.PlayerIsBoneHeartOnly(player) then
+				key = "BONE_HEART"
+			else
+				key = Isaac.RunCallbackWithParam(CustomHealthAPI.Enums.Callbacks.GET_MAX_HP_CONVERSION, player:GetPlayerType(), player, key) or key
 			end
-			while CustomHealthAPI.Helper.GetTotalMaxHP(player) < 2 do
-				CustomHealthAPI.Helper.UpdateHealthMasks(player, "EMPTY_HEART", 2, nil, true)
-				needToUpdateState = true
+
+			local hp
+			local typ = CustomHealthAPI.Library.GetInfoOfKey(key, "Type")
+			local maxHP = CustomHealthAPI.Library.GetInfoOfKey(key, "MaxHP")
+			if typ == CustomHealthAPI.Enums.HealthTypes.SOUL then
+				hp = 1
+			elseif typ == CustomHealthAPI.Enums.HealthTypes.CONTAINER then
+				if maxHP <= 0 then
+					hp = 2
+				else
+					hp = 1
+				end
 			end
-			if CustomHealthAPI.Helper.GetTotalMaxHP(player) > 0 and CustomHealthAPI.Helper.GetTotalRedHP(player) == 0 then
-				CustomHealthAPI.Helper.UpdateHealthMasks(player, "RED_HEART", 2)
-				needToUpdateState = true
+
+			if typ == CustomHealthAPI.Enums.HealthTypes.SOUL then
+				while CustomHealthAPI.Helper.GetTotalSoulHP(player, true) > 2 do
+					CustomHealthAPI.Helper.UpdateHealthMasks(player, key, -1 * hp)
+					needToUpdateState = true
+				end
+				while CustomHealthAPI.Helper.GetTotalSoulHP(player, true) < 2 do
+					CustomHealthAPI.Helper.UpdateHealthMasks(player, key, hp)
+					needToUpdateState = true
+				end
+			elseif typ == CustomHealthAPI.Enums.HealthTypes.CONTAINER and maxHP > 0 then
+				while CustomHealthAPI.Helper.GetTotalBoneHP(player, true) > 1 do
+					CustomHealthAPI.Helper.UpdateHealthMasks(player, key, -1 * hp)
+					needToUpdateState = true
+				end
+				while CustomHealthAPI.Helper.GetTotalBoneHP(player, true) < 1 do
+					CustomHealthAPI.Helper.UpdateHealthMasks(player, key, hp)
+					needToUpdateState = true
+				end
+			elseif typ == CustomHealthAPI.Enums.HealthTypes.CONTAINER and maxHP <= 0 then
+				while CustomHealthAPI.Helper.GetTotalMaxHP(player) > 2 do
+					CustomHealthAPI.Helper.UpdateHealthMasks(player, key, -1 * hp, nil, true)
+					needToUpdateState = true
+				end
+				while CustomHealthAPI.Helper.GetTotalMaxHP(player) < 2 do
+					CustomHealthAPI.Helper.UpdateHealthMasks(player, key, hp, nil, true)
+					needToUpdateState = true
+				end
+				if CustomHealthAPI.Helper.GetTotalMaxHP(player) > 0 and CustomHealthAPI.Helper.GetTotalRedHP(player) == 0 then
+					CustomHealthAPI.Helper.UpdateHealthMasks(player, "RED_HEART", 2)
+					needToUpdateState = true
+				end
 			end
 		end
 		if needToUpdateState then
@@ -368,9 +393,7 @@ table.insert(CustomHealthAPI.CallbacksToRemove, CustomHealthAPI.Helper.RemovePre
 
 function CustomHealthAPI.Mod:PreAddCollectibleCallback(item, charge, firstTime, slot, varData, player)
 	if not CustomHealthAPI.Helper.PlayerIsIgnored(player) then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 	end
 end

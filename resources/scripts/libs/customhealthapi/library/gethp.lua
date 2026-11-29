@@ -1,7 +1,5 @@
 function CustomHealthAPI.Library.GetHPOfKey(player, key, byActualHP, byBasegameHP, ignoreResyncing, ignoreHPCache)
-	CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-	CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-	CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+	CustomHealthAPI.Helper.CheckSavedata(player)
 	if not ignoreResyncing then 
 		CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 	end
@@ -44,10 +42,9 @@ function CustomHealthAPI.Library.GetHPOfKey(player, key, byActualHP, byBasegameH
 	
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return 0 end
 	end
 	
 	if not (CustomHealthAPI.PersistentData.PreventGetHPCaching or ignoreHPCache) then
@@ -284,10 +281,9 @@ function CustomHealthAPI.Helper.GetTotalHP(player, ignoreHPCache, includeOverlay
 	
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return 0 end
 	end
 	
 	if not (CustomHealthAPI.PersistentData.PreventGetHPCaching or ignoreHPCache) then
@@ -405,10 +401,9 @@ function CustomHealthAPI.Helper.GetTotalOverlayHP(player, ignoreHPCache)
 	
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return 0 end
 	end
 	
 	if not (CustomHealthAPI.PersistentData.PreventGetHPCaching or ignoreHPCache) then
@@ -432,10 +427,9 @@ end
 function CustomHealthAPI.Helper.GetTotalRedHP(player, basegameFormat, getFormat, ignoreHPCache)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return 0 end
 	end
 	
 	if not (CustomHealthAPI.PersistentData.PreventGetHPCaching or ignoreHPCache) then
@@ -495,10 +489,9 @@ end
 function CustomHealthAPI.Helper.GetTotalSoulHP(player, basegameFormat, getFormat, ignoreHPCache)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return 0 end
 	end
 	
 	if not (CustomHealthAPI.PersistentData.PreventGetHPCaching or ignoreHPCache) then
@@ -561,10 +554,9 @@ end
 function CustomHealthAPI.Helper.GetTotalMaxHP(player, ignoreHPCache)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return 0 end
 	end
 	
 	if not (CustomHealthAPI.PersistentData.PreventGetHPCaching or ignoreHPCache) then
@@ -605,10 +597,9 @@ end
 function CustomHealthAPI.Helper.GetTotalBoneHP(player, basegameFormat, ignoreHPCache)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return 0 end
 	end
 	
 	if not (CustomHealthAPI.PersistentData.PreventGetHPCaching or ignoreHPCache) then
@@ -660,10 +651,9 @@ end
 function CustomHealthAPI.Helper.GetTotalBrokenHP(player, ignoreHPCache)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return 0 end
 	end
 	
 	if not (CustomHealthAPI.PersistentData.PreventGetHPCaching or ignoreHPCache) then
@@ -700,10 +690,9 @@ end
 function CustomHealthAPI.Helper.GetTotalHPOfKey(player, key, ignoreHPCache)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return 0 end
 	end
 	
 	if not (CustomHealthAPI.PersistentData.PreventGetHPCaching or ignoreHPCache) then
@@ -754,10 +743,9 @@ end
 function CustomHealthAPI.Helper.GetTotalKeys(player, key, ignoreHPCache)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return 0 end
 	end
 	
 	if not (CustomHealthAPI.PersistentData.PreventGetHPCaching or ignoreHPCache) then
@@ -770,7 +758,7 @@ function CustomHealthAPI.Helper.GetTotalKeys(player, key, ignoreHPCache)
 	
 	local totalHealth = 0
 	
-	for _, health in ipairs(CustomHealthAPI.Helper.GetMaskForKey(player, key)) do
+	for _, health in ipairs(CustomHealthAPI.Helper.GetMaskForKey(player, key) or {}) do
 		if health.Key == key then
 			totalHealth = totalHealth + 1
 		end
@@ -794,10 +782,9 @@ end
 function CustomHealthAPI.Helper.GetRedCapacity(player)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return 0 end
 	end
 	
 	local totalCapacity = 0
@@ -820,10 +807,9 @@ end
 function CustomHealthAPI.Helper.GetAmountUnoccupiedContainers(player)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return 0 end
 	end
 	
 	local totalContainers = 0
@@ -856,10 +842,9 @@ end
 function CustomHealthAPI.Helper.GetHealableRedHP(player)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return 0 end
 	end
 	
 	local totalHealableRedHP = 0
@@ -878,10 +863,9 @@ end
 function CustomHealthAPI.Helper.GetHealableSoulHP(player)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return 0 end
 	end
 	
 	local totalHealableSoulHP = 0
@@ -898,26 +882,6 @@ function CustomHealthAPI.Helper.GetHealableSoulHP(player)
 	end
 	
 	return totalHealableSoulHP
-end
-
-if REPENTOGON then
-	function CustomHealthAPI.Helper.AddHeartLimitCallback()
-	---@diagnostic disable-next-line: param-type-mismatch
-		Isaac.AddPriorityCallback(CustomHealthAPI.Mod, ModCallbacks.MC_PLAYER_GET_HEART_LIMIT, CustomHealthAPI.Enums.CallbackPriorities.EARLY, CustomHealthAPI.Mod.HeartLimitCallback, -1)
-	end
-	table.insert(CustomHealthAPI.CallbacksToAdd, CustomHealthAPI.Helper.AddHeartLimitCallback)
-
-	function CustomHealthAPI.Helper.RemoveHeartLimitCallback()
-		CustomHealthAPI.Mod:RemoveCallback(ModCallbacks.MC_PLAYER_GET_HEART_LIMIT, CustomHealthAPI.Mod.HeartLimitCallback)
-	end
-	table.insert(CustomHealthAPI.CallbacksToRemove, CustomHealthAPI.Helper.RemoveHeartLimitCallback)
-
-	function CustomHealthAPI.Mod:HeartLimitCallback(player)
-		local newCap = Isaac.RunCallbackWithParam(CustomHealthAPI.Enums.Callbacks.GET_MAX_HP_CAP, player:GetPlayerType(), player)
-		if newCap ~= nil then
-			return newCap
-		end
-	end
 end
 
 function CustomHealthAPI.Helper.GetTrueHeartLimit(player)
@@ -937,10 +901,9 @@ end
 function CustomHealthAPI.Helper.GetRoomForOtherKeys(player)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return 0 end
 	end
 	
 	local limit = math.ceil(CustomHealthAPI.Helper.GetTrueHeartLimit(player) / 2)
@@ -969,10 +932,9 @@ function CustomHealthAPI.Helper.GetNumOverlayableHearts(player, overlayLayerInde
 	end
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return 0 end
 	end
 	
 	local numOverlayable = 0
@@ -1005,9 +967,7 @@ function CustomHealthAPI.Helper.GetBasegameBlackHeartsNum(player)
 end
 
 function CustomHealthAPI.Helper.DoesContainerHaveRedHP(player, key, ignoreHPCache)
-	CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-	CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-	CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+	CustomHealthAPI.Helper.CheckSavedata(player)
 	if not ignoreResyncing then 
 		CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 	end
@@ -1090,9 +1050,7 @@ function CustomHealthAPI.Helper.DoesContainerHaveRedHP(player, key, ignoreHPCach
 end
 
 function CustomHealthAPI.Helper.GetLowestPriorityRedKeyInContainer(player, key, ignoreHPCache)
-	CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-	CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-	CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+	CustomHealthAPI.Helper.CheckSavedata(player)
 	if not ignoreResyncing then 
 		CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 	end
@@ -1214,4 +1172,24 @@ function CustomHealthAPI.Helper.GetLowestPriorityRedKeyInContainer(player, key, 
 	data.Cached.EarliestRedKeyInKey[key] = nil
 	data.Cached.HasCheckedEarliestRedKeyInKey[key] = true
 	return nil
+end
+
+if REPENTOGON then
+	function CustomHealthAPI.Helper.AddHeartLimitCallback()
+	---@diagnostic disable-next-line: param-type-mismatch
+		Isaac.AddPriorityCallback(CustomHealthAPI.Mod, ModCallbacks.MC_PLAYER_GET_HEART_LIMIT, CustomHealthAPI.Enums.CallbackPriorities.EARLY, CustomHealthAPI.Mod.HeartLimitCallback, -1)
+	end
+	table.insert(CustomHealthAPI.CallbacksToAdd, CustomHealthAPI.Helper.AddHeartLimitCallback)
+
+	function CustomHealthAPI.Helper.RemoveHeartLimitCallback()
+		CustomHealthAPI.Mod:RemoveCallback(ModCallbacks.MC_PLAYER_GET_HEART_LIMIT, CustomHealthAPI.Mod.HeartLimitCallback)
+	end
+	table.insert(CustomHealthAPI.CallbacksToRemove, CustomHealthAPI.Helper.RemoveHeartLimitCallback)
+
+	function CustomHealthAPI.Mod:HeartLimitCallback(player)
+		local newCap = Isaac.RunCallbackWithParam(CustomHealthAPI.Enums.Callbacks.GET_MAX_HP_CAP, player:GetPlayerType(), player)
+		if newCap ~= nil then
+			return newCap
+		end
+	end
 end

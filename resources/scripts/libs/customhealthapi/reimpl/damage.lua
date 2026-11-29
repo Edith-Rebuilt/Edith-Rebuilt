@@ -100,9 +100,7 @@ function CustomHealthAPI.Mod:ProcessTakeDamageCallback(ent, amount, flags, sourc
 	
 	CustomHealthAPI.Helper.GetOtherData(player).InDamageCallback = nil
 	
-	CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-	CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-	CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+	CustomHealthAPI.Helper.CheckSavedata(player)
 	CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 	
 	if player:GetPlayerType() == PlayerType.PLAYER_JACOB2_B or
@@ -146,10 +144,9 @@ function CustomHealthAPI.Mod:ProcessTakeDamageCallback(ent, amount, flags, sourc
 		
 		local data = CustomHealthAPI.Helper.GetSavedata(player)
 		if not data then
-			CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-			CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-			CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+			CustomHealthAPI.Helper.CheckSavedata(player)
 			data = CustomHealthAPI.Helper.GetSavedata(player)
+			if data == nil then return end
 		end
 		data.HandlingDamageCanShackle = not (player:GetEffects():HasNullEffect(NullItemID.ID_SPIRIT_SHACKLES_SOUL) or 
 											 player:GetEffects():HasNullEffect(NullItemID.ID_SPIRIT_SHACKLES_DISABLED))
@@ -173,6 +170,56 @@ function CustomHealthAPI.Mod:ProcessTakeDamageCallback(ent, amount, flags, sourc
 	else
 		CustomHealthAPI.Helper.GetOtherData(player).InDamageCallback = nil
 		return
+	end
+end
+
+function CustomHealthAPI.Helper.BloodOathCanExtractHP(player)
+	local _, availableRedHealth = CustomHealthAPI.Helper.GetForcedRedDamageStream(player)
+	if not availableRedHealth then availableRedHealth = {} end
+	local availableCustomRedHP = 0
+	local availableGetRedHP = 0
+	for i = 1, #availableRedHealth do
+		local redHealth = availableRedHealth[i]
+		if redHealth then
+			local key, hp = redHealth.Key, redHealth.HP
+			availableCustomRedHP = availableCustomRedHP + hp
+
+			local maxHP = CustomHealthAPI.PersistentData.HealthDefinitions[key].MaxHP
+			if maxHP <= 1 then
+				availableGetRedHP = availableGetRedHP + 2
+			else
+				availableGetRedHP = availableGetRedHP + hp
+			end
+		end
+	end
+	return not ( availableCustomRedHP <= 0 or
+	             (availableGetRedHP == 1 and
+				  CustomHealthAPI.Helper.GetTotalRedHP(player, false, true, true) <= 1 and
+	              CustomHealthAPI.Helper.GetTotalSoulHP(player, nil, nil, true) <= 0 and
+	              CustomHealthAPI.Helper.GetTotalBoneHP(player, nil, true) <= 0))
+end
+
+function CustomHealthAPI.Helper.AddPreventBloodOathTriggerCallback()
+---@diagnostic disable-next-line: param-type-mismatch
+	Isaac.AddCallback(CustomHealthAPI.Mod, ModCallbacks.MC_POST_NEW_LEVEL, CustomHealthAPI.Mod.PreventBloodOathTriggerCallback, -1)
+end
+table.insert(CustomHealthAPI.CallbacksToAdd, CustomHealthAPI.Helper.AddPreventBloodOathTriggerCallback)
+
+function CustomHealthAPI.Helper.RemovePreventBloodOathTriggerCallback()
+	CustomHealthAPI.Mod:RemoveCallback(ModCallbacks.MC_POST_NEW_LEVEL, CustomHealthAPI.Mod.PreventBloodOathTriggerCallback)
+end
+table.insert(CustomHealthAPI.CallbacksToRemove, CustomHealthAPI.Helper.RemovePreventBloodOathTriggerCallback)
+
+function CustomHealthAPI.Mod:PreventBloodOathTriggerCallback()
+	for _, oath in ipairs(Isaac.FindByType(EntityType.ENTITY_FAMILIAR, FamiliarVariant.BLOOD_OATH)) do
+		local oath = oath:ToFamiliar()
+		local player = oath.Player
+		if player and not CustomHealthAPI.Helper.PlayerIsIgnored(player) then
+			if not CustomHealthAPI.Helper.BloodOathCanExtractHP(player) then
+				oath.State = 3
+				oath:GetSprite():Play("Idle", true)
+			end
+		end
 	end
 end
 
@@ -224,17 +271,14 @@ function CustomHealthAPI.Mod:HandleBloodOathCallback(ent, amount, flags, source,
 			return
 		end
 		
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 		
 		local data = CustomHealthAPI.Helper.GetSavedata(player)
 		if not data then
-			CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-			CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-			CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+			CustomHealthAPI.Helper.CheckSavedata(player)
 			data = CustomHealthAPI.Helper.GetSavedata(player)
+			if data == nil then return end
 		end
 		local eternalLayer = data.OverlayHealthMaskLayers[CustomHealthAPI.PersistentData.HealthDefinitions["ETERNAL_HEART"].OverlayLayerIndex]
 		local eternalMaskIdx = CustomHealthAPI.PersistentData.HealthDefinitions["ETERNAL_HEART"].MaskIndex
@@ -245,11 +289,7 @@ function CustomHealthAPI.Mod:HandleBloodOathCallback(ent, amount, flags, source,
 		local bloodOath = source.Entity:ToFamiliar()
 		bloodOath.Hearts = 0
 		
-		while not ( CustomHealthAPI.Helper.GetTotalRedHP(player, nil, nil, true) <= 0 or
-		            (CustomHealthAPI.Helper.GetTotalRedHP(player, false, true, true) == 1 and
-		             CustomHealthAPI.Helper.GetTotalSoulHP(player, nil, nil, true) <= 0 and
-				     CustomHealthAPI.Helper.GetTotalBoneHP(player, nil, true) <= 0))
-		do
+		while CustomHealthAPI.Helper.BloodOathCanExtractHP(player) do
 			CustomHealthAPI.Helper.FinishDamageDesync(player)
 			
 			if player:GetDamageCooldown() > 0 then
@@ -391,10 +431,9 @@ function CustomHealthAPI.Helper.FinishDamageDesync(ent)
 	
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return end
 	end
 	if data and not data.HandlingDamage then
 		CustomHealthAPI.Helper.HandleGlassCannonOnBreaking(player)
@@ -608,10 +647,9 @@ function CustomHealthAPI.Helper.HandleGlassCannonOnBreaking(player)
 			
 			local data = CustomHealthAPI.Helper.GetSavedata(player)
 			if not data then
-				CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-				CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-				CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+				CustomHealthAPI.Helper.CheckSavedata(player)
 				data = CustomHealthAPI.Helper.GetSavedata(player)
+				if data == nil then return end
 			end
 			local redMasks = data.RedHealthMasks or {}
 			local otherMasks = data.OtherHealthMasks or {}
@@ -668,9 +706,7 @@ function CustomHealthAPI.Mod:PostTakeDamageCallback(ent, damage, flags, source, 
 	local player = ent:ToPlayer()
 	if not player then return end
 
-	CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-	CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-	CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+	CustomHealthAPI.Helper.CheckSavedata(player)
 	CustomHealthAPI.Helper.FinishDamageDesync(player)
 end
 
@@ -788,10 +824,9 @@ function CustomHealthAPI.Helper.HandleEternalDamage(player, eternalOverlay, hear
 	if key then
 		local data = CustomHealthAPI.Helper.GetOtherData(player)
 		if not data then
-			CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-			CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-			CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+			CustomHealthAPI.Helper.CheckSavedata(player)
 			data = CustomHealthAPI.Helper.GetSavedata(player)
+			if data == nil then return end
 		end
 		data.DidEternalHeal = data.DidEternalHeal or {}
 		data.DidEternalHeal[key] = (data.DidEternalHeal[key] or 0) + 1
@@ -835,10 +870,9 @@ end
 function CustomHealthAPI.Helper.GetHealthOrder(player)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return end
 	end
 	local redMasks = data.RedHealthMasks or {}
 	local otherMasks = data.OtherHealthMasks or {}
@@ -846,7 +880,7 @@ function CustomHealthAPI.Helper.GetHealthOrder(player)
 	local redOrder = {}
 	local index = 1
 	for i = 1, #redMasks do
-		local mask = redMasks[i]
+		local mask = redMasks[i] or {}
 		for j = 1, #mask do
 			table.insert(redOrder, {i, j, index})
 			index = index + 1
@@ -860,7 +894,7 @@ function CustomHealthAPI.Helper.GetHealthOrder(player)
 	local healthOrder = {}
 	local redIndex = 1
 	for i = 1, #otherMasks do
-		local mask = otherMasks[i]
+		local mask = otherMasks[i] or {}
 		for j = 1, #mask do
 			local otherHealth = mask[j]
 			local otherHealthDef = CustomHealthAPI.PersistentData.HealthDefinitions[otherHealth.Key]
@@ -908,52 +942,54 @@ end
 function CustomHealthAPI.Helper.GetDamageStreams(player)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return end
 	end
 	local redMasks = data.RedHealthMasks or {}
 	local otherMasks = data.OtherHealthMasks or {}
 	
-	local healthOrder = CustomHealthAPI.Helper.GetHealthOrder(player)
+	local healthOrder = CustomHealthAPI.Helper.GetHealthOrder(player) or {}
 	
 	local streamOfHealth = {}
 	local streamHasRedHP = false
 	local streamHasSoulHP = false
 	local streamHasContainerHP = false
 	
+	local ptype = player:GetPlayerType()
+	
 	for i = #healthOrder, 1, -1 do
 		local orderEntry = healthOrder[i]
-		
-		local otherIndices = orderEntry.Other
-		local otherHealth = otherMasks[otherIndices[1]][otherIndices[2]]
-		local otherHealthDef = CustomHealthAPI.PersistentData.HealthDefinitions[otherHealth.Key]
-		
-		local overlays = orderEntry.Overlays
-		
-		if otherHealthDef.Type == CustomHealthAPI.Enums.HealthTypes.CONTAINER then
-			if streamHasSoulHP then break end
+		if not Isaac.RunCallbackWithParam(CustomHealthAPI.Enums.Callbacks.IGNORE_HEALTH_FOR_DAMAGE, ptype, player, orderEntry, i) then
+			local otherIndices = orderEntry.Other
+			local otherHealth = otherMasks[otherIndices[1]][otherIndices[2]]
+			local otherHealthDef = CustomHealthAPI.PersistentData.HealthDefinitions[otherHealth.Key]
 			
-			table.insert(streamOfHealth, orderEntry)
-			if orderEntry.Red ~= nil then
-				streamHasRedHP = true
-			end
-			if otherHealth.HP > 0 then
-				streamHasContainerHP = true
+			local overlays = orderEntry.Overlays
+			
+			if otherHealthDef.Type == CustomHealthAPI.Enums.HealthTypes.CONTAINER then
+				if streamHasSoulHP then break end
+				
+				table.insert(streamOfHealth, orderEntry)
+				if orderEntry.Red ~= nil then
+					streamHasRedHP = true
+				end
+				if otherHealth.HP > 0 then
+					streamHasContainerHP = true
+				end
+				
+				if orderEntry.DamageGate and otherHealthDef.DamageGate and #streamOfHealth > 0 then
+					break
+				end
+			elseif otherHealthDef.Type == CustomHealthAPI.Enums.HealthTypes.SOUL then
+				if streamHasRedHP or streamHasContainerHP then break end
+				table.insert(streamOfHealth, orderEntry)
+				streamHasSoulHP = true
 			end
 			
-			if orderEntry.DamageGate and otherHealthDef.DamageGate and #streamOfHealth > 0 then
+			if orderEntry.DamageGate and #streamOfHealth > 0 then
 				break
 			end
-		elseif otherHealthDef.Type == CustomHealthAPI.Enums.HealthTypes.SOUL then
-			if streamHasRedHP or streamHasContainerHP then break end
-			table.insert(streamOfHealth, orderEntry)
-			streamHasSoulHP = true
-		end
-		
-		if orderEntry.DamageGate and #streamOfHealth > 0 then
-			break
 		end
 	end
 
@@ -975,29 +1011,33 @@ end
 function CustomHealthAPI.Helper.GetForcedRedDamageStream(player)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return end
 	end
 	local redMasks = data.RedHealthMasks or {}
 	
-	local normalOrder = CustomHealthAPI.Helper.GetHealthOrder(player)
+	local normalOrder = CustomHealthAPI.Helper.GetHealthOrder(player) or {}
 	
 	local forcedRedOrder = {}
+	local availableRedHealth = {}
 	local lastMaskIndex = 0
+	local ptype = player:GetPlayerType()
 	for i = 1, #normalOrder do
 		local orderEntry = normalOrder[i]
-		local redIndices = orderEntry.Red
-		
-		if redIndices ~= nil then
-			local health = redMasks[redIndices[1]][redIndices[2]]
-			local maskIndex = CustomHealthAPI.PersistentData.HealthDefinitions[health.Key].MaskIndex
-			
-			forcedRedOrder[maskIndex] = forcedRedOrder[maskIndex] or {}
-			table.insert(forcedRedOrder[maskIndex], 1, orderEntry)
-			
-			lastMaskIndex = math.max(maskIndex, lastMaskIndex)
+		if not Isaac.RunCallbackWithParam(CustomHealthAPI.Enums.Callbacks.IGNORE_HEALTH_FOR_DAMAGE, ptype, player, orderEntry, i) then
+			local redIndices = orderEntry.Red
+			if redIndices ~= nil then
+				local health = redMasks[redIndices[1]][redIndices[2]]
+				local maskIndex = CustomHealthAPI.PersistentData.HealthDefinitions[health.Key].MaskIndex
+				
+				forcedRedOrder[maskIndex] = forcedRedOrder[maskIndex] or {}
+				table.insert(forcedRedOrder[maskIndex], 1, orderEntry)
+				
+				lastMaskIndex = math.max(maskIndex, lastMaskIndex)
+				
+				table.insert(availableRedHealth, health)
+			end
 		end
 	end
 	
@@ -1008,16 +1048,16 @@ function CustomHealthAPI.Helper.GetForcedRedDamageStream(player)
 			for j = 1, #mask do
 				if mask[j].DamageGate then
 					if #streamOfRed > 0 then
-						return streamOfRed
+						return streamOfRed, availableRedHealth
 					end
-					return {mask[j]}
+					return {mask[j]}, availableRedHealth
 				end
 				table.insert(streamOfRed, mask[j])
 			end
 		end
 	end
 	
-	return streamOfRed
+	return streamOfRed, availableRedHealth
 end
 
 function CustomHealthAPI.Helper.HealthHasTaintedMaggieProtection(player, redHealthIndex)
@@ -1097,10 +1137,9 @@ CustomHealthAPI.Enums.RunCallbackFuncs[CustomHealthAPI.Enums.Callbacks.POST_HEAL
 function CustomHealthAPI.Helper.DamageHealthStream(player, amount, flags, source, countdown, prioritizeEternal, healthStream, isForcedRedDamage)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return end
 	end
 	local redMasks = data.RedHealthMasks or {}
 	local otherMasks = data.OtherHealthMasks or {}
@@ -1179,7 +1218,8 @@ function CustomHealthAPI.Helper.DamageHealthStream(player, amount, flags, source
 		if amountToRemove >= health.HP and CustomHealthAPI.Helper.GetTotalHP(player, true, false) <= health.HP then
 			local buffer = health.HP-1
 			amountToRemove = amountToRemove - buffer
-			for i = #data.OverlayHealthMaskLayers, 1, -1 do
+			local maskLayers = data.OverlayHealthMaskLayers or {}
+			for i = #maskLayers, 1, -1 do
 				for overlayMaskIndex, overlayIndexInMask, overlay in CustomHealthAPI.Helper.GetHealthMasksIterator(data.OverlayHealthMaskLayers[i], true) do
 					tryDamageHealth(overlay)
 				end
@@ -1188,6 +1228,7 @@ function CustomHealthAPI.Helper.DamageHealthStream(player, amount, flags, source
 		end
 	end
 	
+	if not healthStream then healthStream = {} end
 	for i = 1, #healthStream do
 		local tab = healthStream[i]
 		local maybeLethal = tab.IsLastRed or tab.IsLastBone or tab.IsLastSoul
@@ -1295,52 +1336,68 @@ function CustomHealthAPI.Helper.DamageHealthStream(player, amount, flags, source
 end
 
 function CustomHealthAPI.Helper.HandleForcedRedDamage(player, amount, flags, source, countdown, prioritizeEternal)
-	local streamOfRed = CustomHealthAPI.Helper.GetForcedRedDamageStream(player)
+	local streamOfRed, availableRedHealth = CustomHealthAPI.Helper.GetForcedRedDamageStream(player)
+	if not availableRedHealth then availableRedHealth = {} end
 	
-	if #streamOfRed > 0 then
-		return CustomHealthAPI.Helper.DamageHealthStream(player, amount, flags, source, countdown, prioritizeEternal, streamOfRed, true)
+	local toRemove = math.floor(amount + 0.5)
+	local currentCustomRedHP = 0
+	local currentBasegameRedHP = 0
+	for i = 1, #availableRedHealth do
+		local redHealth = availableRedHealth[i]
+		if redHealth then
+			local key, hp = redHealth.Key, redHealth.HP
+			currentCustomRedHP = currentCustomRedHP + hp
+			
+			local maxHP = CustomHealthAPI.PersistentData.HealthDefinitions[key].MaxHP
+			if hp >= maxHP then
+				currentBasegameRedHP = currentBasegameRedHP + 2
+			else
+				currentBasegameRedHP = currentBasegameRedHP + 1
+			end
+		end
+	end
+	local currentRedHP = math.max(currentCustomRedHP, currentBasegameRedHP)
+	
+	if currentRedHP >= toRemove then
+		return true, CustomHealthAPI.Helper.DamageHealthStream(player, amount, flags, source, countdown, prioritizeEternal, streamOfRed, true)
 	else
-		print("Custom Health API ERROR: CustomHealthAPI.Helper.HandleForcedRedDamage; No hearts to damage.")
+		--print("Custom Health API ERROR: CustomHealthAPI.Helper.HandleForcedRedDamage; No hearts to damage.")
+		return false
 	end
 end
 
 function CustomHealthAPI.Helper.HandleRegularDamage(player, amount, flags, source, countdown, prioritizeEternal)
 	local streamOfRed, streamOfSouls, streamOfBones = CustomHealthAPI.Helper.GetDamageStreams(player)
 	
-	if #streamOfRed > 0 then
-		return CustomHealthAPI.Helper.DamageHealthStream(player, amount, flags, source, countdown, prioritizeEternal, streamOfRed, false)
-	elseif #streamOfSouls > 0 then
-		return CustomHealthAPI.Helper.DamageHealthStream(player, amount, flags, source, countdown, prioritizeEternal, streamOfSouls, false)
-	elseif #streamOfBones > 0 then
-		return CustomHealthAPI.Helper.DamageHealthStream(player, amount, flags, source, countdown, prioritizeEternal, streamOfBones, false)
+	if streamOfRed and #streamOfRed > 0 then
+		return true, CustomHealthAPI.Helper.DamageHealthStream(player, amount, flags, source, countdown, prioritizeEternal, streamOfRed, false)
+	elseif streamOfSouls and #streamOfSouls > 0 then
+		return true, CustomHealthAPI.Helper.DamageHealthStream(player, amount, flags, source, countdown, prioritizeEternal, streamOfSouls, false)
+	elseif streamOfBones and #streamOfBones > 0 then
+		return true, CustomHealthAPI.Helper.DamageHealthStream(player, amount, flags, source, countdown, prioritizeEternal, streamOfBones, false)
 	else
-		print("Custom Health API ERROR: CustomHealthAPI.Helper.HandleRegularDamage; No hearts to damage.")
+		--print("Custom Health API ERROR: CustomHealthAPI.Helper.HandleRegularDamage; No hearts to damage.")
+		return false;
 	end
 end
 
 function CustomHealthAPI.Helper.HandleDamage(player, amount, flags, source, countdown)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return end
 	end
-	local redMasks = data.RedHealthMasks or {}
-	local otherMasks = data.OtherHealthMasks or {}
-	local toRemove = math.floor(amount + 0.5)
-	
-	local currentCustomRedHP = CustomHealthAPI.Helper.GetTotalRedHP(player, false, nil, true)
-	local currentBasegameRedHP = CustomHealthAPI.Helper.GetTotalRedHP(player, true, nil, true)
-	local currentRedHP = math.max(currentCustomRedHP, currentBasegameRedHP)
-	local forcedRedDamage = currentRedHP >= toRemove and 
-	                        (flags & DamageFlag.DAMAGE_RED_HEARTS == DamageFlag.DAMAGE_RED_HEARTS or player:HasTrinket(TrinketType.TRINKET_CROW_HEART))
-	
-	local handleFunc = CustomHealthAPI.Helper.HandleRegularDamage
+	local forcedRedDamage = flags & DamageFlag.DAMAGE_RED_HEARTS == DamageFlag.DAMAGE_RED_HEARTS or player:HasTrinket(TrinketType.TRINKET_CROW_HEART)
+	local hadStreamToDamage, isRedDamage, damagedDevilDeal, heartsBroken, didDamage, heartsDamaged
 	if forcedRedDamage then
-		handleFunc = CustomHealthAPI.Helper.HandleForcedRedDamage
+		hadStreamToDamage, isRedDamage, damagedDevilDeal, heartsBroken, didDamage, heartsDamaged = CustomHealthAPI.Helper.HandleForcedRedDamage(player, amount, flags, source, countdown)
 	end
-	local isRedDamage, damagedDevilDeal, heartsBroken, didDamage, heartsDamaged = handleFunc(player, amount, flags, source, countdown)
+	if not hadStreamToDamage then
+		hadStreamToDamage, isRedDamage, damagedDevilDeal, heartsBroken, didDamage, heartsDamaged = CustomHealthAPI.Helper.HandleRegularDamage(player, amount, flags, source, countdown)
+	end
+	
+	if heartsDamaged == nil then heartsDamaged = {} end
 	
 	if heartsBroken == nil then
 		return false
@@ -1498,35 +1555,27 @@ function CustomHealthAPI.Library.RemoveHealthInDamageOrder(player, amount, tryFo
 		return returnHearts
 	end
 	
-	
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
-	end
-	local redMasks = data.RedHealthMasks or {}
-	local otherMasks = data.OtherHealthMasks or {}
-	local toRemove = math.floor(amount + 0.5)
-	
-	local currentCustomRedHP = CustomHealthAPI.Helper.GetTotalRedHP(player, false, nil, true)
-	local currentBasegameRedHP = CustomHealthAPI.Helper.GetTotalRedHP(player, true, nil, true)
-	local currentRedHP = math.max(currentCustomRedHP, currentBasegameRedHP)
-	local forcedRedDamage = currentRedHP >= toRemove and 
-	                        (tryForceRedDamage or player:HasTrinket(TrinketType.TRINKET_CROW_HEART))
-	
-	local handleFunc = CustomHealthAPI.Helper.HandleRegularDamage
-	if forcedRedDamage then
-		handleFunc = CustomHealthAPI.Helper.HandleForcedRedDamage
+		if data == nil then return end
 	end
 	
 	local flags = 0
 	if tryForceRedDamage then
 		flags = DamageFlag.DAMAGE_RED_HEARTS
 	end
----@diagnostic disable-next-line: param-type-mismatch
-	local isRedDamage, damagedDevilDeal, heartsBroken, didDamage, heartsDamaged = handleFunc(player, amount, flags, EntityRef(nil), 0, prioritizeEternal)
+	local forcedRedDamage = tryForceRedDamage or player:HasTrinket(TrinketType.TRINKET_CROW_HEART)
+	local hadStreamToDamage, isRedDamage, damagedDevilDeal, heartsBroken, didDamage, heartsDamaged
+	if forcedRedDamage then
+		hadStreamToDamage, isRedDamage, damagedDevilDeal, heartsBroken, didDamage, heartsDamaged = CustomHealthAPI.Helper.HandleForcedRedDamage(player, amount, flags, EntityRef(nil), 0, prioritizeEternal)
+	end
+	if not hadStreamToDamage then
+		hadStreamToDamage, isRedDamage, damagedDevilDeal, heartsBroken, didDamage, heartsDamaged = CustomHealthAPI.Helper.HandleRegularDamage(player, amount, flags, EntityRef(nil), 0, prioritizeEternal)
+	end
+	
+	if heartsDamaged == nil then heartsDamaged = {} end
 	
 	if heartsBroken == nil then
 		return {}

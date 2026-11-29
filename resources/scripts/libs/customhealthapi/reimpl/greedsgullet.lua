@@ -66,6 +66,7 @@ function CustomHealthAPI.Helper.GetGreedsGulletHearts(player)
 end
 
 function CustomHealthAPI.Helper.HandleGreedsGulletSyncing(player)
+	if not player then return end
 	local playertype = player:GetPlayerType()
 	if playertype == PlayerType.PLAYER_THESOUL or playertype == PlayerType.PLAYER_THESOUL_B then
 		return
@@ -150,7 +151,7 @@ function CustomHealthAPI.Helper.HandleGreedsGulletSyncing(player)
 			   (keyTyp == CustomHealthAPI.Enums.HealthTypes.CONTAINER and CustomHealthAPI.Library.GetInfoOfKey(key, "KindContained") ~= CustomHealthAPI.Enums.HealthKinds.NONE)
 			then
 				local data = CustomHealthAPI.Helper.GetSavedata(player)
-				local otherHealthMasks = data.OtherHealthMasks or {}
+				local otherHealthMasks = data.OtherHealthMasks
 				
 				if diffGullet > 0 then
 					local keyPriority = CustomHealthAPI.Library.GetInfoOfKey(key, "AddPriority")

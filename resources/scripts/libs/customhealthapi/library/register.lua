@@ -392,35 +392,6 @@ function CustomHealthAPI.Library.RegisterBelowHealthIcon(key, info)
 	CustomHealthAPI.Helper.InitializeBelowHealthIconOrder()
 end
 
-function CustomHealthAPI.Helper.UpdateHealthDefinitionsFromOldVersions()
-	for key, info in pairs(CustomHealthAPI.PersistentData.HealthDefinitions) do
-		if info.Type == CustomHealthAPI.Enums.HealthTypes.RED then
-			info.Key = info.Key or key
-		elseif info.Type == CustomHealthAPI.Enums.HealthTypes.SOUL then
-			info.Key = info.Key or key
-		elseif info.Type == CustomHealthAPI.Enums.HealthTypes.CONTAINER then
-			info.Key = info.Key or key
-			if info.DamageGate == nil then
-				info.DamageGate = info.MaxHP > 0
-			end
-		elseif info.Type == CustomHealthAPI.Enums.HealthTypes.OVERLAY then
-			info.Key = info.Key or key
-			info.MaxHP = info.MaxHP or 0
-			info.OverlayLayerOrder = info.OverlayLayerOrder or 0
-			info.AllowSharedOverlayLayer = info.AllowSharedOverlayLayer ~= false
-			info.OverlayMode = info.OverlayMode or CustomHealthAPI.Enums.OverlayMode.NORMAL
-			info.OverlayFlags = info.OverlayFlags or CustomHealthAPI.Enums.OverlayFlagSets.GOLDEN
-			info.SortOrder = info.SortOrder or 0
-			info.AddPriority = info.AddPriority or 0
-		end
-		
-		for _, pickup in pairs(info.PickupEntities or {}) do
-			CustomHealthAPI.Library.RegisterPickup(pickup.ID, pickup.Var, pickup.Sub, {key})
-		end
-	end
-end
-CustomHealthAPI.Helper.UpdateHealthDefinitionsFromOldVersions()
-
 function CustomHealthAPI.Library.DefineContainerForRedHealth(redKey, containerKey, animationFilename, animationNames)
 	if CustomHealthAPI.PersistentData.HealthDefinitions[redKey] and CustomHealthAPI.PersistentData.HealthDefinitions[redKey].Type == CustomHealthAPI.Enums.HealthTypes.RED then
 		local redHealth = CustomHealthAPI.PersistentData.HealthDefinitions[redKey]
@@ -459,35 +430,25 @@ function CustomHealthAPI.Library.GetHealthDefinition(key)
 	return CustomHealthAPI.PersistentData.HealthDefinitions[key]
 end
 
--- Requires an EntityPickup, and returns the CHAPI Health key if the entity is a registered heart
+-- Deprecated.
 function CustomHealthAPI.Library.GetKeyOfPickup(pickup)
-	if pickup.ToPickup ~= nil then pickup = pickup:ToPickup() end
-	if pickup then
-		local typ = pickup.Type
-		local var = pickup.Variant
-		local subt = pickup.SubType
-		if CustomHealthAPI.PersistentData.PickupToHeartKeys[typ] and CustomHealthAPI.PersistentData.PickupToHeartKeys[typ][var] then
-			return CustomHealthAPI.PersistentData.PickupToHeartKeys[typ][var][subt]
-		end
-	end
-	return nil;
+	return CustomHealthAPI.Library.GetPickupHeartKeys(pickup)
 end
 
--- Requires an EntityPickup, and returns the CHAPI Health definition if the entity is a registered heart
+-- Deprecated.
 function CustomHealthAPI.Helper.GetHealthOfPickup(pickup)
-	if pickup.ToPickup ~= nil then pickup = pickup:ToPickup() end
-	if pickup then
-		local key = CustomHealthAPI.Library.GetKeyOfPickup(pickup)
-		if key then
-			return CustomHealthAPI.PersistentData.HealthDefinitions[key]
-		end
-	end
-	return nil;
+	return
 end
 
--- Requires an EntityPickup, and returns the CHAPI Pickpup definition if the entity is a registered pickup
+function CustomHealthAPI.Library.GetPickupDefinition(pickupVar, pickupSubt)
+	local tab = CustomHealthAPI.PersistentData.PickupDefinitions[pickupVar]
+	if tab then
+		return tab[pickupSubt] or tab[-1]
+	end
+end
+
 function CustomHealthAPI.Helper.GetPickupDefinition(pickup)
-	if pickup.ToPickup ~= nil then pickup = pickup:ToPickup() end
+	if pickup and pickup.ToPickup ~= nil then pickup = pickup:ToPickup() end
 	if pickup then
 		local var = pickup.Variant
 		local subt = pickup.SubType
@@ -497,6 +458,61 @@ function CustomHealthAPI.Helper.GetPickupDefinition(pickup)
 	end
 	return nil;
 end
+
+-- Requires an EntityPickup, and returns the CHAPI Pickpup definition if the entity is a registered pickup
+function CustomHealthAPI.Library.GetDefinitionFromPickup(pickup)
+	return CustomHealthAPI.Helper.GetPickupDefinition(pickup)
+end
+
+-- Requires an EntityPickup, and returns a table of any CHAPI Health definition keys registered to this pickup
+function CustomHealthAPI.Library.GetPickupHeartKeys(pickup)
+	if pickup and CustomHealthAPI.PersistentData.PickupToHeartKeys[pickup.Type] and CustomHealthAPI.PersistentData.PickupToHeartKeys[pickup.Type][pickup.Variant] then 
+		return CustomHealthAPI.PersistentData.PickupToHeartKeys[pickup.Type][pickup.Variant][pickup.SubType]
+	end
+	return {}
+end
+
+-- Requires an EntityPickup, and returns a table of any CHAPI Health definitions registered to this pickup
+function CustomHealthAPI.Library.GetPickupHeartDefinitions(pickup)
+	if pickup and pickup.Type == EntityType.ENTITY_PICKUP then
+		local keys = CustomHealthAPI.Library.GetPickupHeartKeys(pickup)
+		local healthDefinitions = {}
+		for i, key in pairs(keys) do
+			local healthDefinition = CustomHealthAPI.PersistentData.HealthDefinitions[key]
+			if healthDefinition then table.insert(healthDefinitions,healthDefinition) end
+		end
+	end
+	return healthDefinitions
+end
+
+function CustomHealthAPI.Helper.UpdateHealthDefinitionsFromOldVersions()
+	for key, info in pairs(CustomHealthAPI.PersistentData.HealthDefinitions) do
+		if info.Type == CustomHealthAPI.Enums.HealthTypes.RED then
+			info.Key = info.Key or key
+		elseif info.Type == CustomHealthAPI.Enums.HealthTypes.SOUL then
+			info.Key = info.Key or key
+		elseif info.Type == CustomHealthAPI.Enums.HealthTypes.CONTAINER then
+			info.Key = info.Key or key
+			if info.DamageGate == nil then
+				info.DamageGate = info.MaxHP > 0
+			end
+		elseif info.Type == CustomHealthAPI.Enums.HealthTypes.OVERLAY then
+			info.Key = info.Key or key
+			info.MaxHP = info.MaxHP or 0
+			info.OverlayLayerOrder = info.OverlayLayerOrder or 0
+			info.AllowSharedOverlayLayer = info.AllowSharedOverlayLayer ~= false
+			info.OverlayMode = info.OverlayMode or CustomHealthAPI.Enums.OverlayMode.NORMAL
+			info.OverlayFlags = info.OverlayFlags or CustomHealthAPI.Enums.OverlayFlagSets.GOLDEN
+			info.SortOrder = info.SortOrder or 0
+			info.AddPriority = info.AddPriority or 0
+		end
+		
+		for _, pickup in pairs(info.PickupEntities or {}) do
+			CustomHealthAPI.Library.RegisterPickup(pickup.ID, pickup.Var, pickup.Sub, {key})
+		end
+	end
+end
+CustomHealthAPI.Helper.UpdateHealthDefinitionsFromOldVersions()
 
 function CustomHealthAPI.Helper.QueryHealthDefinitions(condFunc)
 	local defs = {}

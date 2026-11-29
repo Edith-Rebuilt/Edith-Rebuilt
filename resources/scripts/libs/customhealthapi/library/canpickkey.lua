@@ -1,7 +1,5 @@
 function CustomHealthAPI.Library.CanPickHeart(player, pickup)
-	CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-	CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-	CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+	CustomHealthAPI.Helper.CheckSavedata(player)
 	CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 	
 	local id = pickup.Type
@@ -15,17 +13,14 @@ function CustomHealthAPI.Library.CanPickHeart(player, pickup)
 		end
 	end
 	
-	if CustomHealthAPI.PersistentData.PickupToHeartKeys[id] and 
-	   CustomHealthAPI.PersistentData.PickupToHeartKeys[id][var]
-	then
-		return CustomHealthAPI.Helper.CanPickAnyKey(player, CustomHealthAPI.PersistentData.PickupToHeartKeys[id][var][subt])
+	local health_keys = CustomHealthAPI.Library.GetPickupHeartKeys(pickup)
+	if health_keys then
+		return CustomHealthAPI.Helper.CanPickAnyKey(player, health_keys)
 	end
 end
 
 function CustomHealthAPI.Library.CanPickKey(player, key)
-	CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-	CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-	CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+	CustomHealthAPI.Helper.CheckSavedata(player)
 	CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 	return CustomHealthAPI.Helper.CanPickKey(player, key)
 end

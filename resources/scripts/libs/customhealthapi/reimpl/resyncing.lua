@@ -148,9 +148,7 @@ end
 function CustomHealthAPI.Mod:HealthTypeChangeLateCallback(player)
 	CustomHealthAPI.Helper.GetOtherData(player).InHealthTypeChangeCallback = nil
 
-	CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-	CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-	CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+	CustomHealthAPI.Helper.CheckSavedata(player)
 	CustomHealthAPI.Helper.FinishDamageDesync(player)
 
 	CustomHealthAPI.Helper.HandleUnexpectedMax(player)
@@ -183,12 +181,7 @@ end
 
 function CustomHealthAPI.Helper.CheckIfHealthOfKeeperChanged(player)
 	local data = CustomHealthAPI.Helper.GetOtherData(player)
-	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
-		data = CustomHealthAPI.Helper.GetSavedata(player)
-	end
+	if data == nil then return end
 
 	data.LastValues = data.LastValues or {}
 	data.RedFlash = math.max(0, (data.RedFlash or 0) - 1)
@@ -222,10 +215,9 @@ function CustomHealthAPI.Helper.CheckIfHealthOfPlayerChanged(player)
 
 	local data = CustomHealthAPI.Helper.GetOtherData(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return end
 	end
 
 	data.LastValues = data.LastValues or {}
@@ -243,11 +235,21 @@ function CustomHealthAPI.Helper.CheckIfHealthOfPlayerChanged(player)
 			local hp = def.MaxHP > 0 and CustomHealthAPI.Helper.GetTotalHPOfKey(player, key) or CustomHealthAPI.Helper.GetTotalKeys(player, key)
 			if data.LastValues[key] ~= nil and data.LastValues[key] < hp then
 				if didEternalHeal < hp - data.LastValues[key] then
+					local phud = REPENTOGON and REPENTOGON.MeetsVersion("1.1.3") and player:GetPlayerHUD()
 					if def.Type == CustomHealthAPI.Enums.HealthTypes.RED then
 						data.RedFlash = 4
+						if phud then
+							phud:SetFlashRedHearts(4)
+						end
 					elseif def.Type == CustomHealthAPI.Enums.HealthTypes.SOUL then
 						data.SoulFlash = 4
+						if phud then
+							phud:SetFlashSoulHearts(4)
+						end
 					elseif def.Type == CustomHealthAPI.Enums.HealthTypes.OVERLAY then
+						if phud and key == "GOLDEN_HEART" then
+							phud:SetFlashGoldHearts(4)
+						end
 						data.OverlayFlash[def.OverlayLayerIndex] = 3
 					end
 				end
@@ -654,10 +656,9 @@ end
 function CustomHealthAPI.Helper.ResyncEternalHearts(player)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return end
 	end
 	
 	local key = "ETERNAL_HEART"
@@ -670,10 +671,9 @@ end
 function CustomHealthAPI.Helper.ResyncGoldHearts(player)
 	local data = CustomHealthAPI.Helper.GetSavedata(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return end
 	end
 	
 	local key = "GOLDEN_HEART"
@@ -696,13 +696,12 @@ function CustomHealthAPI.Helper.HandleUnexpectedRed(player)
 		
 		local data = CustomHealthAPI.Helper.GetSavedata(player)
 		if not data then
-			CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-			CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-			CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+			CustomHealthAPI.Helper.CheckSavedata(player)
 			data = CustomHealthAPI.Helper.GetSavedata(player)
+			if data == nil then return end
 		end
-		local redMasks = data.RedHealthMasks or {}
 		
+		local redMasks = data.RedHealthMasks or {}
 		for i = 1, #redMasks do
 			local mask = redMasks[i]
 			for j = #mask, 1, -1 do
@@ -734,11 +733,11 @@ function CustomHealthAPI.Helper.HandleUnexpectedMax(player)
 
 		local data = CustomHealthAPI.Helper.GetSavedata(player)
 		if not data then
-			CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-			CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-			CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+			CustomHealthAPI.Helper.CheckSavedata(player)
 			data = CustomHealthAPI.Helper.GetSavedata(player)
+			if data == nil then return end
 		end
+
 		local otherMasks = data.OtherHealthMasks or {}
 
 		local newKey = CustomHealthAPI.Helper.GetConvertedMaxHealthType(player)
@@ -801,11 +800,11 @@ function CustomHealthAPI.Helper.ResyncHealthOfPlayer(player, isSubPlayer)
 	
 	local data = CustomHealthAPI.Helper.GetOtherData(player)
 	if not data then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		data = CustomHealthAPI.Helper.GetSavedata(player)
+		if data == nil then return end
 	end
+	
 	if data.InDamageCallback == Isaac.GetFrameCount() then return end
 	
 	data.InDamageCallback = nil
@@ -832,6 +831,8 @@ function CustomHealthAPI.Helper.ResyncHealthOfPlayer(player, isSubPlayer)
 		if not REPENTOGON then
 			CustomHealthAPI.Helper.FinishDamageDesync(player)
 		end
+		
+		data.IsResyncing = true
 
 		CustomHealthAPI.Helper.HandleReverseSunSyncing(player)
 		CustomHealthAPI.Helper.HandleReverseEmpressOnRemove(player)
@@ -846,6 +847,7 @@ function CustomHealthAPI.Helper.ResyncHealthOfPlayer(player, isSubPlayer)
 		CustomHealthAPI.Helper.HandleUnexpectedRed(player)
 		CustomHealthAPI.Helper.HandleUnexpectedMax(player)
 
+		data.IsResyncing = nil
 		data.LastResync = Isaac.GetFrameCount()
 		
 		Isaac.RunCallbackWithParam(CustomHealthAPI.Enums.Callbacks.POST_RESYNC_PLAYER, player:GetPlayerType(), player, isSubPlayer)

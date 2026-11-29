@@ -281,9 +281,7 @@ function CustomHealthAPI.Mod:PreUseItemCallback(collectible, rng, player)
 	   collectible == CollectibleType.COLLECTIBLE_ABYSS or
 	   collectible == CollectibleType.COLLECTIBLE_VOID
 	then
-		CustomHealthAPI.Helper.CheckIfHealthOrderSet()
-		CustomHealthAPI.Helper.CheckHealthIsInitializedForPlayer(player)
-		CustomHealthAPI.Helper.CheckSubPlayerInfoOfPlayer(player)
+		CustomHealthAPI.Helper.CheckSavedata(player)
 		CustomHealthAPI.Helper.ResyncHealthOfPlayer(player)
 	end
 end

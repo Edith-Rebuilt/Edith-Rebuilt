@@ -18,13 +18,6 @@ function CustomHealthAPI.Library.ResetPlayerData(player, includeOtherData)
 	end
 end
 
-function CustomHealthAPI.Library.GetPickupHeartKeys(pickup)
-	if CustomHealthAPI.PersistentData.PickupToHeartKeys[pickup.Type] and CustomHealthAPI.PersistentData.PickupToHeartKeys[pickup.Type][pickup.Variant] then 
-		return CustomHealthAPI.PersistentData.PickupToHeartKeys[pickup.Type][pickup.Variant][pickup.SubType]
-	end
-	return {}
-end
-
 function CustomHealthAPI.Library.PlayHealthCollectSound(key)
 	local def = CustomHealthAPI.PersistentData.HealthDefinitions[key]
 	if def then
@@ -39,9 +32,9 @@ function CustomHealthAPI.Library.PlayCustomPickupCollectSound(pickupVar, pickupS
 	end
 end
 
-function CustomHealthAPI.Library.GetPickupDefinition(pickupVar, pickupSubt)
-	local tab = CustomHealthAPI.PersistentData.PickupDefinitions[pickupVar]
-	if tab then
-		return tab[pickupSubt] or tab[-1]
+function CustomHealthAPI.Library.PlayCollectSoundFromPickup(pickup)
+	local def = pickup ~= nil and CustomHealthAPI.Library.GetPickupDefinition(pickup.Variant, pickup.SubType)
+	if def then
+		return CustomHealthAPI.Helper.PlaySound(def.CollectSound)
 	end
 end

@@ -29,4 +29,13 @@ function CustomHealthAPI.Helper.HandleAbaddon(player)
 	end
 	
 	CustomHealthAPI.Helper.UpdateHealthMasks(player, "BLACK_HEART", maxRemoved * 2 + 4)
+	
+	if CustomHealthAPI.Helper.PlayerIsBethany(player) then
+		if CustomHealthAPI.Helper.GetTotalHP(player, true) <= 0 then
+			if CustomHealthAPI.Helper.GetTotalMaxHP(player, true) <= 0 then
+				CustomHealthAPI.Helper.UpdateHealthMasks(player, "EMPTY_HEART", 2)
+			end
+			CustomHealthAPI.Helper.UpdateHealthMasks(player, "RED_HEART", 1, true, false, true, true, true, true)
+		end
+	end
 end
