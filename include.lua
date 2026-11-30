@@ -46,7 +46,6 @@ local includeFiles = {
 	col .. "items/Edith/Peppercorns",
 	col .. "items/TEdith/PyroclasticRock",
 
-	col .. "items/TREdith/SpiceChamber",
 	-- Items fin
 
 	-- Trinkets
@@ -69,7 +68,6 @@ local includeFiles = {
 	-- Personajes
 	ent .. "Players/Edith",
 	ent .. "Players/Edith_B",
-	ent .. "Players/Edith_C",
 	ent .. "Players/SharedFuncs",
 	-- Personajes fin
 
