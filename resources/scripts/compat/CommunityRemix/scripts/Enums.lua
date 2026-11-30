@@ -1,4 +1,4 @@
-EdithRebuilt_SaltHearts.Enums = {
+EdithRebuilt.SaltHearts.Enums = {
     HeartSubType = {
         SALT_HEART = Isaac.GetEntitySubTypeByName("Salt Heart (pickup)"),
         SALT_HEART_2_THIRDS = Isaac.GetEntitySubTypeByName("Salt Heart (pickup 2/3)"),

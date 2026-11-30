@@ -7,7 +7,7 @@ return {
             if mark ~= "InsaneMode" then return end
             if not Player.AnyoneIsEdith() then return end
     
-            mod.Enums.Utils.PGD:TryUnlock(EdithRebuilt_SaltHearts.Enums.Achievement.SALT_HEART)
+            mod.Enums.Utils.PGD:TryUnlock(EdithRebuilt.SaltHearts.Enums.Achievement.SALT_HEART)
         end,
         callback = ModCallbacks.MC_POST_COMPLETION_EVENT
     } 

@@ -28,10 +28,10 @@ return {
     {
         ---@param pickup EntityPickup
         func = function(_, pickup)
-            local roomFrameCount = room:GetFrameCount()
-            local visitedCount = level:GetLastRoomDesc().VisitedCount
+            -- local roomFrameCount = room:GetFrameCount()
+            -- local visitedCount = level:GetLastRoomDesc().VisitedCount
 
-            if not (roomFrameCount > 0 or visitedCount == 0) then return end
+            -- if not (roomFrameCount > 0 or visitedCount == 0) then return end
 
             ReplaceFullSaltHeart(pickup)
             ReplaceFractionSaltHeart(pickup)

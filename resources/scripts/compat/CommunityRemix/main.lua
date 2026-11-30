@@ -1,37 +1,39 @@
+---@type ModReference | table
+EdithRebuilt.SaltHearts = RegisterMod("Edith: Rebuilt (Salt Hearts)", 1)
+
 local scriptsPath = "resources.scripts."
 local CRemixPath = scriptsPath .. "compat.CommunityRemix.scripts."
 
+local loader = EdithRebuilt.PatchesLoader
+
+local entries = loader.PreloadScripts({
+    CRemixPath .. "Enums",
+    CRemixPath .. "Clot",
+    CRemixPath .. "Health",
+    CRemixPath .. "Replace",
+    CRemixPath .. "Unlock",
+})
+
+local failsafe = loader.PreloadScripts({
+    CRemixPath .. "Failsafe"
+})
+
 local function CRemixCompat()
-    EdithRebuilt_SaltHearts = RegisterMod("Edith: Rebuilt (Salt Hearts)", 1)
+    local version = { 1, 1, 0, "" }
 
-    include(scriptsPath .. "libs.customhealthapi.core")
-
-    EdithRebuilt.PatchesLoader.LoadScripts({
-		CRemixPath .. "Enums",
-		CRemixPath .. "Clot",
-		CRemixPath .. "Health",
-		CRemixPath .. "Replace",
-		CRemixPath .. "Unlock",
-	})
-
-    local version = {
-        1,
-        1,
-        0,
-        ""
-    }
+    loader.ApplyScripts(entries, EdithRebuilt.SaltHearts)
 
     local beta = false
-    EdithRebuilt_SaltHearts.Version = "v" .. version[1].. "." .. version[2] .. "." .. version[3] .. version[4] .. (beta and "Beta" or "")
+    EdithRebuilt.SaltHearts.Version = "v" .. version[1].. "." .. version[2] .. "." .. version[3] .. version[4] .. (beta and "β" or "")
 
-    local message = "Edith Rebuilt Salt Hearts module " .. EdithRebuilt_SaltHearts.Version .. " loaded correctly"
+    local message = "Community Remix module (Salt Hearts + Clot) " .. EdithRebuilt.SaltHearts.Version .. " loaded correctly"
 
-    Isaac.DebugString(message)
-    print(message)
+    EdithRebuilt.Log(message)
 end
 
 local function CRemixFailsafe()
-    include(CRemixPath .. "Failsafe")
+    print("community remix failsafe")
+    loader.ApplyScripts(failsafe, EdithRebuilt.SaltHearts)
 end
 
 EdithRebuilt.PatchesLoader.RegisterPatch("communityRemix", CRemixCompat, CRemixFailsafe)

@@ -1,4 +1,4 @@
-local mod = EdithRebuilt_SaltHearts
+local mod = EdithRebuilt.SaltHearts
 local enums = mod.Enums
 local mainMod = EdithRebuilt
 
