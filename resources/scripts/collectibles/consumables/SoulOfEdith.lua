@@ -29,6 +29,7 @@ end, card.CARD_SOUL_EDITH)
 local function SpawnSaltTears(player)
 	for _ = 1, rng:RandomInt(18, 36) do 
 		local tear = player:FireTear(Isaac.GetRandomPosition(), Vector.Zero)
+
 		tear.CollisionDamage = tear.CollisionDamage * 1.2
         tear.Height = -600 * ModRNG.RandomFloat(rng, 0.9, 1.1)
 		tear.FallingSpeed = 4 * ModRNG.RandomFloat(rng, 0.6, 1.8)
