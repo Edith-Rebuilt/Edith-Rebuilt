@@ -1,49 +1,355 @@
-<entities anm2root="gfx/" version="5">
-	<entity anm2path="edith rebuilt target.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="5" collisionRadius="10" friction="1" id="1000" name="Edith Target" numGridCollisionPoints="40" shadowSize="0" stageHP="0" variant="4000" >
-    </entity>
-	<entity anm2path="edith rebuilt tainted arrow.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="5" collisionRadius="10" friction="1" id="1000" name="Edith Tainted Arrow" numGridCollisionPoints="40" shadowSize="0" stageHP="0" variant="4001" >
-	</entity>
-	<entity anm2path="effects/creeps/saltcreep.anm2" baseHP="0" boss="0" champion="0" collisionDamage="2" collisionMass="0" collisionRadius="1" friction="1" id="1000" name="Salt Creep" numGridCollisionPoints="0" shadowSize="0" stageHP="0" variant="46" subtype="100">
-    </entity>
-	<entity anm2path="effects/creeps/peppercreep.anm2" baseHP="0" boss="0" champion="0" collisionDamage="2" collisionMass="0" collisionRadius="1" friction="1" id="1000" name="Pepper Creep" numGridCollisionPoints="0" shadowSize="0" stageHP="0" variant="46" subtype="101">
-    </entity>
-    <entity anm2path="effects/creeps/cindercreep.anm2" baseHP="0" boss="0" champion="0" collisionDamage="2" collisionMass="0" collisionRadius="1" friction="1" id="1000" name="Cinder Creep" numGridCollisionPoints="0" shadowSize="0" stageHP="0" variant="46" subtype="102">
-    </entity>
-    <entity anm2path="effects/creeps/oreganocreep.anm2" baseHP="0" boss="0" champion="0" collisionDamage="2" collisionMass="0" collisionRadius="1" friction="1" id="1000" name="Oregano Creep" numGridCollisionPoints="0" shadowSize="0" stageHP="0" variant="46" subtype="103">
-    </entity>
-    <entity anm2path="Saltrocks.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="3" collisionRadius="12" friction="1" id="5" name="SaltRocks" numGridCollisionPoints="24" shadowSize="16" stageHP="0" variant="300" subtype="230">
-    </entity>
-    <entity anm2path="SoulOfEdith.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="3" collisionRadius="12" friction="1" id="5" name="SoulOfEdith" numGridCollisionPoints="24" shadowSize="16" stageHP="0" variant="300" subtype="231">
-    </entity>
+<entities
+  anm2root="gfx/"
+  version="5"
+>
+  <entity
+    anm2path="edith rebuilt target.anm2"
+    baseHP="0"
+    boss="0"
+    champion="0"
+    collisionDamage="0"
+    collisionMass="5"
+    collisionRadius="10"
+    friction="1"
+    id="1000"
+    name="Edith Target"
+    numGridCollisionPoints="40"
+    shadowSize="0"
+    stageHP="0"
+    variant="4000"
+  />
+  <entity
+    anm2path="edith rebuilt tainted arrow.anm2"
+    baseHP="0"
+    boss="0"
+    champion="0"
+    collisionDamage="0"
+    collisionMass="5"
+    collisionRadius="10"
+    friction="1"
+    id="1000"
+    name="Edith Tainted Arrow"
+    numGridCollisionPoints="40"
+    shadowSize="0"
+    stageHP="0"
+    variant="4001"
+  />
+  <entity
+    anm2path="effects/creeps/saltcreep.anm2"
+    baseHP="0"
+    boss="0"
+    champion="0"
+    collisionDamage="2"
+    collisionMass="0"
+    collisionRadius="1"
+    friction="1"
+    id="1000"
+    name="Salt Creep"
+    numGridCollisionPoints="0"
+    shadowSize="0"
+    stageHP="0"
+    variant="46"
+    subtype="100"
+  />
+  <entity
+    anm2path="effects/creeps/peppercreep.anm2"
+    baseHP="0"
+    boss="0"
+    champion="0"
+    collisionDamage="2"
+    collisionMass="0"
+    collisionRadius="1"
+    friction="1"
+    id="1000"
+    name="Pepper Creep"
+    numGridCollisionPoints="0"
+    shadowSize="0"
+    stageHP="0"
+    variant="46"
+    subtype="101"
+  />
+  <entity
+    anm2path="effects/creeps/cindercreep.anm2"
+    baseHP="0"
+    boss="0"
+    champion="0"
+    collisionDamage="2"
+    collisionMass="0"
+    collisionRadius="1"
+    friction="1"
+    id="1000"
+    name="Cinder Creep"
+    numGridCollisionPoints="0"
+    shadowSize="0"
+    stageHP="0"
+    variant="46"
+    subtype="102"
+  />
+  <entity
+    anm2path="effects/creeps/oreganocreep.anm2"
+    baseHP="0"
+    boss="0"
+    champion="0"
+    collisionDamage="2"
+    collisionMass="0"
+    collisionRadius="1"
+    friction="1"
+    id="1000"
+    name="Oregano Creep"
+    numGridCollisionPoints="0"
+    shadowSize="0"
+    stageHP="0"
+    variant="46"
+    subtype="103"
+  />
+  <entity
+    anm2path="Saltrocks.anm2"
+    baseHP="0"
+    boss="0"
+    champion="0"
+    collisionDamage="0"
+    collisionMass="3"
+    collisionRadius="12"
+    friction="1"
+    id="5"
+    name="SaltRocks"
+    numGridCollisionPoints="24"
+    shadowSize="16"
+    stageHP="0"
+    variant="300"
+    subtype="230"
+  />
+  <entity
+    anm2path="SoulOfEdith.anm2"
+    baseHP="0"
+    boss="0"
+    champion="0"
+    collisionDamage="0"
+    collisionMass="3"
+    collisionRadius="12"
+    friction="1"
+    id="5"
+    name="SoulOfEdith"
+    numGridCollisionPoints="24"
+    shadowSize="16"
+    stageHP="0"
+    variant="300"
+    subtype="231"
+  />
 
-    <!-- Salt Hearts -->
-    <entity anm2path="CRemix/SaltHeartPickup.anm2" baseHP="0" boss="0" collisionDamage="0" collisionMass="3" collisionRadius="12" friction="1" id="5" name="Salt Heart (pickup)" numGridCollisionPoints="24" shadowSize="17" stageHP="0" variant="10" subtype="3456" bagofcrafting="soulheart">
-		<gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
-	</entity>
-    <entity anm2path="CRemix/SaltHeartPickupTwoThirds.anm2" baseHP="0" boss="0" collisionDamage="0" collisionMass="3" collisionRadius="12" friction="1" id="5" name="Salt Heart (pickup 2/3)" numGridCollisionPoints="24" shadowSize="17" stageHP="0" variant="10" subtype="3457" bagofcrafting="soulheart">
-		<gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
-	</entity>
-    <entity anm2path="CRemix/SaltHeartPickupOneThird.anm2" baseHP="0" boss="0" collisionDamage="0" collisionMass="3" collisionRadius="12" friction="1" id="5" name="Salt Heart (pickup 1/3)" numGridCollisionPoints="24" shadowSize="17" stageHP="0" variant="10" subtype="3458" bagofcrafting="soulheart">
-		<gibs amount="0" blood="0" bone="0" eye="0" gut="0" large="0" />
-	</entity>
-
-    <entity anm2path="CRemix/SaltClot.anm2" baseHP="18" boss="0" champion="0" collisionDamage="0" collisionMass="3" collisionRadius="13" friction="1" id="3" name="Salt Clot" numGridCollisionPoints="12" shadowSize="10" stageHP="0" tags="cansacrifice" variant="238" subtype="100"/>
-
-    <!-- Epiphany -->
-    <entity anm2path="Epiphany/effects/TREdithTarget.anm2" baseHP="0" boss="0" champion="0" collisionDamage="0" collisionMass="5" collisionRadius="10" friction="1" id="1000" name="TR. Edith Target" numGridCollisionPoints="40" shadowSize="0" stageHP="0" variant="4002" >
-    </entity>
-
-    <entity anm2path="effects/creeps/cumincreep.anm2" baseHP="0" boss="0" champion="0" collisionDamage="2" collisionMass="0" collisionRadius="1" friction="1" id="1000" name="Cumin Creep" numGridCollisionPoints="0" shadowSize="0" stageHP="0" variant="46" subtype="104">
-    </entity>
-    <entity anm2path="effects/creeps/garliccreep.anm2" baseHP="0" boss="0" champion="0" collisionDamage="2" collisionMass="0" collisionRadius="1" friction="1" id="1000" name="Garlic Creep" numGridCollisionPoints="0" shadowSize="0" stageHP="0" variant="46" subtype="105">
-    </entity>
-    <entity anm2path="effects/creeps/gingercreep.anm2" baseHP="0" boss="0" champion="0" collisionDamage="2" collisionMass="0" collisionRadius="1" friction="1" id="1000" name="Ginger Creep" numGridCollisionPoints="0" shadowSize="0" stageHP="0" variant="46" subtype="106">
-    </entity>
-    <entity anm2path="effects/creeps/cinnamoncreep.anm2" baseHP="0" boss="0" champion="0" collisionDamage="2" collisionMass="0" collisionRadius="1" friction="1" id="1000" name="Cinnamon Creep" numGridCollisionPoints="0" shadowSize="0" stageHP="0" variant="46" subtype="107">
-    </entity>
-    <entity anm2path="effects/creeps/turmericcreep.anm2" baseHP="0" boss="0" champion="0" collisionDamage="2" collisionMass="0" collisionRadius="1" friction="1" id="1000" name="Turmeric Creep" numGridCollisionPoints="0" shadowSize="0" stageHP="0" variant="46" subtype="108">
-    </entity>
-
-    <entity anm2path="effects/Misc/PyroclasticFire.anm2" baseHP="0" boss="0" champion="0" collisionDamage="2" collisionMass="0" collisionRadius="1" friction="1" id="1000" name="Pyroclastic Rock" numGridCollisionPoints="0" shadowSize="0" stageHP="0" variant="4003">
-    </entity>    
+  <!-- Salt Hearts -->
+  <entity
+    anm2path="CRemix/SaltHeartPickup.anm2"
+    baseHP="0"
+    boss="0"
+    collisionDamage="0"
+    collisionMass="3"
+    collisionRadius="12"
+    friction="1"
+    id="5"
+    name="Salt Heart (pickup)"
+    numGridCollisionPoints="24"
+    shadowSize="17"
+    stageHP="0"
+    variant="10"
+    subtype="50"
+    bagofcrafting="soulheart"
+  >
+    <gibs
+      amount="0"
+      blood="0"
+      bone="0"
+      eye="0"
+      gut="0"
+      large="0"
+    />
+  </entity>
+  <entity
+    anm2path="CRemix/SaltHeartPickupTwoThirds.anm2"
+    baseHP="0"
+    boss="0"
+    collisionDamage="0"
+    collisionMass="3"
+    collisionRadius="12"
+    friction="1"
+    id="5"
+    name="Salt Heart (pickup 2/3)"
+    numGridCollisionPoints="24"
+    shadowSize="17"
+    stageHP="0"
+    variant="10"
+    subtype="51"
+    bagofcrafting="soulheart"
+  >
+    <gibs
+      amount="0"
+      blood="0"
+      bone="0"
+      eye="0"
+      gut="0"
+      large="0"
+    />
+  </entity>
+  <entity
+    anm2path="CRemix/SaltHeartPickupOneThird.anm2"
+    baseHP="0"
+    boss="0"
+    collisionDamage="0"
+    collisionMass="3"
+    collisionRadius="12"
+    friction="1"
+    id="5"
+    name="Salt Heart (pickup 1/3)"
+    numGridCollisionPoints="24"
+    shadowSize="17"
+    stageHP="0"
+    variant="10"
+    subtype="52"
+    bagofcrafting="soulheart"
+  >
+    <gibs
+      amount="0"
+      blood="0"
+      bone="0"
+      eye="0"
+      gut="0"
+      large="0"
+    />
+  </entity>
+  <entity
+    anm2path="CRemix/SaltClot.anm2"
+    baseHP="18"
+    boss="0"
+    champion="0"
+    collisionDamage="0"
+    collisionMass="3"
+    collisionRadius="13"
+    friction="1"
+    id="3"
+    name="Salt Clot"
+    numGridCollisionPoints="12"
+    shadowSize="10"
+    stageHP="0"
+    tags="cansacrifice"
+    variant="238"
+    subtype="100"
+  />
+  <!-- Epiphany -->
+  <entity
+    anm2path="Epiphany/effects/TREdithTarget.anm2"
+    baseHP="0"
+    boss="0"
+    champion="0"
+    collisionDamage="0"
+    collisionMass="5"
+    collisionRadius="10"
+    friction="1"
+    id="1000"
+    name="TR. Edith Target"
+    numGridCollisionPoints="40"
+    shadowSize="0"
+    stageHP="0"
+    variant="4002"
+  />
+  <entity
+    anm2path="effects/creeps/cumincreep.anm2"
+    baseHP="0"
+    boss="0"
+    champion="0"
+    collisionDamage="2"
+    collisionMass="0"
+    collisionRadius="1"
+    friction="1"
+    id="1000"
+    name="Cumin Creep"
+    numGridCollisionPoints="0"
+    shadowSize="0"
+    stageHP="0"
+    variant="46"
+    subtype="104"
+  />
+  <entity
+    anm2path="effects/creeps/garliccreep.anm2"
+    baseHP="0"
+    boss="0"
+    champion="0"
+    collisionDamage="2"
+    collisionMass="0"
+    collisionRadius="1"
+    friction="1"
+    id="1000"
+    name="Garlic Creep"
+    numGridCollisionPoints="0"
+    shadowSize="0"
+    stageHP="0"
+    variant="46"
+    subtype="105"
+  />
+  <entity
+    anm2path="effects/creeps/gingercreep.anm2"
+    baseHP="0"
+    boss="0"
+    champion="0"
+    collisionDamage="2"
+    collisionMass="0"
+    collisionRadius="1"
+    friction="1"
+    id="1000"
+    name="Ginger Creep"
+    numGridCollisionPoints="0"
+    shadowSize="0"
+    stageHP="0"
+    variant="46"
+    subtype="106"
+  />
+  <entity
+    anm2path="effects/creeps/cinnamoncreep.anm2"
+    baseHP="0"
+    boss="0"
+    champion="0"
+    collisionDamage="2"
+    collisionMass="0"
+    collisionRadius="1"
+    friction="1"
+    id="1000"
+    name="Cinnamon Creep"
+    numGridCollisionPoints="0"
+    shadowSize="0"
+    stageHP="0"
+    variant="46"
+    subtype="107"
+  />
+  <entity
+    anm2path="effects/creeps/turmericcreep.anm2"
+    baseHP="0"
+    boss="0"
+    champion="0"
+    collisionDamage="2"
+    collisionMass="0"
+    collisionRadius="1"
+    friction="1"
+    id="1000"
+    name="Turmeric Creep"
+    numGridCollisionPoints="0"
+    shadowSize="0"
+    stageHP="0"
+    variant="46"
+    subtype="108"
+  />
+  <entity
+    anm2path="effects/Misc/PyroclasticFire.anm2"
+    baseHP="0"
+    boss="0"
+    champion="0"
+    collisionDamage="2"
+    collisionMass="0"
+    collisionRadius="1"
+    friction="1"
+    id="1000"
+    name="Pyroclastic Rock"
+    numGridCollisionPoints="0"
+    shadowSize="0"
+    stageHP="0"
+    variant="4003"
+  />
 </entities>
