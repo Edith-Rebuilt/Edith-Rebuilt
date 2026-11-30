@@ -100,14 +100,7 @@ end
 
 mod:AddPriorityCallback(ModCallbacks.MC_POST_MODS_LOADED, CallbackPriority.LATE, loader.ApplyPatches)
 
-local reloadCallbacks = {
-	ModCallbacks.MC_POST_RENDER,
-	-- ModCallbacks.MC_MAIN_MENU_RENDER,
-}
-
-for _, callback in ipairs(reloadCallbacks) do
-	mod:AddCallback(callback, function ()
-		if loader.AppliedPatches then return end
-		loader:ApplyPatches()
-	end)
-end
+mod:AddCallback(ModCallbacks.MC_POST_RENDER, function ()
+	if loader.AppliedPatches then return end
+	loader:ApplyPatches()
+end)
