@@ -24,6 +24,13 @@ if not REPENTANCE_PLUS then
 	return
 end
 
+---@param str string
+function EdithRebuilt.Log(str)
+	local string = "[Edith: Rebuilt] " .. str
+	Isaac.DebugString(string)
+	print(string)
+end
+
 font:Unload()
 font = nil
 
@@ -66,10 +73,6 @@ EdithRebuilt.Modules = {
 	STOMP_UTILS = include("resources.scripts.functions.StompUtils"),
 	STOMP = include("resources.scripts.functions.Stomp"),
 	PARRY_HOP = include("resources.scripts.functions.Parry"),
-
-	TR_EDITH = include("resources.scripts.functions.Epiphany.TREdith"),
-	TARGET = include("resources.scripts.functions.Epiphany.Target"),
-	BOUNCE = include("resources.scripts.functions.Epiphany.Bounce"),
 }
 
 include("include")
@@ -79,16 +82,10 @@ mod:AddCallback(ModCallbacks.MC_POST_GAME_STARTED, function()
 	utils.RNG:SetSeed(utils.Game:GetSeeds():GetStartSeed())
 end)
 
-local version = {
-	2,
-	0,
-	0,
-	""
-}
+local version = { 2, 0, 0, "" }
 local beta = true
-EdithRebuilt.Version = "v" .. version[1].. "." .. version[2] .. "." .. version[3] .. version[4] .. (beta and "Beta" or "")
+EdithRebuilt.Version = "v" .. version[1].. "." .. version[2] .. "." .. version[3] .. version[4] .. (beta and "β" or "")
 
-Isaac.DebugString("Edith Rebuilt " .. EdithRebuilt.Version .. " loaded correctly")
-print("Edith Rebuilt " .. EdithRebuilt.Version .. " loaded correctly")
+EdithRebuilt.Log(EdithRebuilt.Version .. " loaded correctly")
 
 include("resources.scripts.compat.main")
