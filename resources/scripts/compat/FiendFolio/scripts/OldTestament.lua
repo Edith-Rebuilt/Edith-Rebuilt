@@ -1,29 +1,32 @@
-local mod = EdithRebuilt
-local enums = mod.Enums
 
-local items = enums.CollectibleType
+return function ()
+    local mod = EdithRebuilt
+    local enums = mod.Enums
 
-local modActiveItems = {
-    items.COLLECTIBLE_SALTSHAKER,
-    items.COLLECTIBLE_PEPPERGRINDER,
-    items.COLLECTIBLE_SULFURIC_FIRE,
-    items.COLLECTIBLE_FATE_OF_THE_UNFAITHFUL,
-    items.COLLECTIBLE_DIVINE_RETRIBUTION,
-    items.COLLECTIBLE_SPICES_MIX,
-    items.COLLECTIBLE_DIVINE_WRATH,
-    items.COLLECTIBLE_BURNT_HOOD,
-    items.COLLECTIBLE_EFFIGY,
-}
+    local items = enums.CollectibleType
 
-local existingSet = {}
+    local modActiveItems = {
+        items.COLLECTIBLE_SALTSHAKER,
+        items.COLLECTIBLE_PEPPERGRINDER,
+        items.COLLECTIBLE_SULFURIC_FIRE,
+        items.COLLECTIBLE_FATE_OF_THE_UNFAITHFUL,
+        items.COLLECTIBLE_DIVINE_RETRIBUTION,
+        items.COLLECTIBLE_SPICES_MIX,
+        items.COLLECTIBLE_DIVINE_WRATH,
+        items.COLLECTIBLE_BURNT_HOOD,
+        items.COLLECTIBLE_EFFIGY,
+    }
 
-for _, id in ipairs(FiendFolio.creativeAIValidItems) do
-    existingSet[id] = true
-end
+    local existingSet = {}
 
-for _, id in ipairs(modActiveItems) do
-    if not existingSet[id] then
-        table.insert(FiendFolio.creativeAIValidItems, id)
+    for _, id in ipairs(FiendFolio.creativeAIValidItems) do
         existingSet[id] = true
+    end
+
+    for _, id in ipairs(modActiveItems) do
+        if not existingSet[id] then
+            table.insert(FiendFolio.creativeAIValidItems, id)
+            existingSet[id] = true
+        end
     end
 end
