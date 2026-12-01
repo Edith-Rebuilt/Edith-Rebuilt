@@ -22,7 +22,6 @@ EdithRebuilt.Enums = {
 	PlayerType = {
 		PLAYER_EDITH = EdithPlayer,
 		PLAYER_EDITH_B = EdithBPlayer,
-		PLAYER_EDITH_C = Isaac.GetPlayerTypeByName("Edith​​​​")
 	},
 	CollectibleType = {
 		-- Edith Items
@@ -55,10 +54,6 @@ EdithRebuilt.Enums = {
 		COLLECTIBLE_PEPPERCORNS = Isaac.GetItemIdByName("Peppercorns"),
 		COLLECTIBLE_PYROCLASTIC_ROCK = Isaac.GetItemIdByName("Pyroclastic Rock"),
 
-		--- Tarnished Edith Items		
-
-		COLLECTIBLE_SPICE_CHAMBER = Isaac.GetItemIdByName("Spice Chamber"),
-
 		COLLECTIBLE_SODIUM_SULFATE = Isaac.GetItemIdByName("Sodium Sulfate"),
 	},
 	TrinketType = {
@@ -81,7 +76,6 @@ EdithRebuilt.Enums = {
 	EffectVariant = {
 		EFFECT_EDITH_TARGET = Isaac.GetEntityVariantByName("Edith Target"),
 		EFFECT_EDITH_B_TARGET = Isaac.GetEntityVariantByName("Edith Tainted Arrow"),
-		EFFECT_EDITH_C_TARGET = Isaac.GetEntityVariantByName("TR. Edith Target"),
 
 		EFFECT_PYROCLASTIC_ROCK = Isaac.GetEntityVariantByName("Pyroclastic Rock")
 	},
@@ -121,33 +115,6 @@ EdithRebuilt.Enums = {
 		TARGET_SPRITE_CHANGE = "EdithRebuilt_TARGET_SPRITE_CHANGE",
 		-- Called everytime Tainted Edith's trail sprite is changed
 		TRAIL_SPRITE_CHANGE = "EdithRebuilt_TRAIL_SPRITE_CHANGE",
-		-- Called everytime TR. Edith hits a grid entity
-		---* player `EntityPlayer`
-		---* grid `GridEntity`
-		---* params `TREdithFlingStrikeParams`
-		STRIKE_HIT_GRID = "EdithRebuilt_STRIKE_HIT_GRID", --(player: EntityPlayer, grid: GridEntity, params)
-
-		--- Called everytime TR. Edith hits an enemy
-		---* player `EntityPlayer`
-		---* ent `Entity`
-		---* params `TREdithFlingStrikeParams`
-		STRIKE_HIT_ENEMY = "EdithRebuilt_STRIKE_HIT_ENEMY",
-
-		--- Called everytime TR. Edith kills an enemy with the Strike
-		---* player `EntityPlayer`
-		---* ent `Entity`
-		---* params `TREdithFlingStrikeParams`
-		STRIKE_KILL_ENEMY = "EdithRebuilt_STRIKE_KILL_ENEMY",
-
-		--- Called everytime TR. Edith triggers a Burst
-		---* player `EntityPlayer`
-		---* params `TREdithFlingStrikeParams`
-		BURST_TRIGGER = "EdithRebuilt_BURST_TRIGGER",
-
-		--- Called everytime TR. Edith triggers a Burst
-		---* player `EntityPlayer`
-		---* params `TREdithFlingStrikeParams`
-		BURST_PUSH_ENEMY = "EdithRebuilt_BURST_PUSH_ENEMY",
 
 		--- Called everytime a BombStomp is triggered, return a boolean to change the trigger
 		---* player `EntityPlayer`
@@ -193,9 +160,6 @@ EdithRebuilt.Enums = {
 		SOUND_HAWK_TUAH = Isaac.GetSoundIdByName("HawkTuah"),
 		SOUND_CINNAMON_COUGH = Isaac.GetSoundIdByName("CinnamonCough"),
 		SOUND_PEPPER_SNEEZE = Isaac.GetSoundIdByName("PepperSneeze"),
-
-		SOUND_JARONA = Isaac.GetSoundIdByName("Jarona"),
-		SOUND_REVOLVER_CHANGE_GENERIC = Isaac.GetSoundIdByName("RevolverChangeGeneric")
 	},
 	Achievements = {
 		-- Edith unlocks
