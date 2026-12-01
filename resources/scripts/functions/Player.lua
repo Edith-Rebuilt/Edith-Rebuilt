@@ -88,16 +88,33 @@ function Player.IsEdith(player, tainted)
 	return player:GetPlayerType() == (tainted and players.PLAYER_EDITH_B or players.PLAYER_EDITH)
 end
 
----Checks if any player is Edith
+local extraEdithTypes = {}
+
+---@param playerType PlayerType
+function Player.RegisterEdithType(playerType)
+	extraEdithTypes[playerType] = true
+end
+
 ---@param p EntityPlayer
 ---@return boolean
 function Player.IsAnyEdith(p)
-	return Player.IsEdith(p, true) or Player.IsEdith(p, false)
+	return Player.IsEdith(p, true)
+		or Player.IsEdith(p, false)
+		or extraEdithTypes[p:GetPlayerType()] == true
 end
 
+---@return boolean
 function Player.AnyoneIsEdith()
-    return PlayerManager.AnyoneIsPlayerType(players.PLAYER_EDITH)
-        or PlayerManager.AnyoneIsPlayerType(players.PLAYER_EDITH_B)
+	if PlayerManager.AnyoneIsPlayerType(players.PLAYER_EDITH)
+		or PlayerManager.AnyoneIsPlayerType(players.PLAYER_EDITH_B) then
+		return true
+	end
+
+	for playerType in pairs(extraEdithTypes) do
+		if PlayerManager.AnyoneIsPlayerType(playerType) then return true end
+	end
+
+	return false
 end
 
 ---@param p EntityPlayer
