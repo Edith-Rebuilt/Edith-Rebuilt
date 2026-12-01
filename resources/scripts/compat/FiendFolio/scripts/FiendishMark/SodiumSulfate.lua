@@ -62,5 +62,12 @@ return {
             npc.Color = color
         end,
         callback = ModCallbacks.MC_NPC_UPDATE
+    },
+    {
+        func =  function ()
+            enums.Utils.ItemConfig:GetCard(items.COLLECTIBLE_SODIUM_SULFATE).Hidden = false
+        end,
+        callback = ModCallbacks.MC_POST_MODS_LOADED,
+        priority = CallbackPriority.LATE
     }
-}
+} --[=[@as CompatCallbackEntry[]]=] 
