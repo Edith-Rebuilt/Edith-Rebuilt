@@ -96,10 +96,6 @@ local tearParams = {
     [playerType.PLAYER_EDITH_B] = {
         brightness = 0.3,
     }, --[[@as SaltTearParams]]
-    -- [playerType.PLAYER_EDITH_C] = {
-    --     tint = { 1, 207 / 255, 66 / 255 },
-    --     offset = { 0.7, 87 / 255, 17 / 255 },
-    -- }  --[[@as SaltTearParams]]
 }
 
 local function EdithMarkedInteraction(player, tear)
@@ -212,6 +208,18 @@ local Cabras = {
     [playerType.PLAYER_EDITH_B] = Renderer.LoadImage("gfx/characters/secrets/cabra.png"),
     -- [playerType.PLAYER_EDITH_C] = Renderer.LoadImage("gfx/characters/secrets/kotroid.png"),
 }
+
+mod:AddCallback(ModCallbacks.MC_POST_MODS_LOADED, function(_)
+    if not EdithRebuilt.Epiphany then return end
+
+    local TREdith = EdithRebuilt.Epiphany.Enums.PlayerType.PLAYER_EDITH_C
+
+    Cabras[TREdith] = Renderer.LoadImage("gfx/characters/secrets/kotroid.png")
+    tearParams[TREdith] = {
+        tint = { 1, 207 / 255, 66 / 255 },
+        offset = { 0.7, 87 / 255, 17 / 255 },
+    } 
+end)
 
 mod:AddCallback(ModCallbacks.MC_POST_RENDER_CHARACTER_SELECT_PORTRAIT, function(_, PlayerType, sprite, position)
     if Roll ~= 1 then return end
