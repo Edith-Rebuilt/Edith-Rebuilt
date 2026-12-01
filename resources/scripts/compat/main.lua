@@ -51,6 +51,8 @@ end
 ---@field param any?
 ---@field priority integer?
 
+---@alias CompatScript CompatCallbackEntry|CompatCallbackEntry[]|function
+
 ---@param entry CompatCallbackEntry
 ---@param modRef? ModReference modreference of the module, defaults to `EdithRebuilt`
 function loader.RegisterCallbackEntry(entry, modRef)
@@ -63,22 +65,46 @@ function loader.RegisterCallbackEntry(entry, modRef)
 	end
 end
 
+---@param script CompatCallbackEntry|CompatCallbackEntry[]
+---@param modRef? ModReference
+local function RegisterScriptEntries(script, modRef)
+	for _, entry in ipairs(script.callback and { script } or script) do
+		loader.RegisterCallbackEntry(entry, modRef)
+	end
+end
+
+-- Solo usar durante la carga del mod (nivel superior del archivo)
+---@param paths string[]
+---@return CompatScript[]
+function loader.PreloadScripts(paths)
+	local scripts = {}
+
+	for _, path in ipairs(paths) do
+		local script = include(path)
+		if script then table.insert(scripts, script) end
+	end
+
+	return scripts
+end
+
+-- Ejecuta las funciones devueltas y registra las entradas de callbacks
+---@param scripts CompatScript[]
+---@param modRef? ModReference
+function loader.ApplyScripts(scripts, modRef)
+	for _, script in ipairs(scripts) do
+		if type(script) == "function" then
+			script()
+		else
+			RegisterScriptEntries(script, modRef)
+		end
+	end
+end
+
+-- Comportamiento original: include y registro inmediatos
 ---@param paths string[]
 ---@param modRef? ModReference
 function loader.LoadScripts(paths, modRef)
-	for _, path in ipairs(paths) do
-		local script = include(path)
-
-		if not script then goto continue end
-
-		local entries = script.callback and { script } or script
-
-		for _, entry in ipairs(entries) do
-			loader.RegisterCallbackEntry(entry, modRef)
-		end
-
-		::continue::
-	end
+	loader.ApplyScripts(loader.PreloadScripts(paths), modRef)
 end
 
 EdithRebuilt.PatchesLoader = loader
