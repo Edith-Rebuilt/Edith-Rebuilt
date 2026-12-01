@@ -21,20 +21,26 @@ local data = mod.DataHolder.GetEntityData
 
 local RGBColors = { Target = Color(1, 0, 0), Arrow = Color(1, 0, 0) }
 
-local targetArrows = {
-	[Vars.EFFECT_EDITH_TARGET] = true,
-	[Vars.EFFECT_EDITH_B_TARGET] = true,
-	[Vars.EFFECT_EDITH_C_TARGET] = true,
-}
+---@class PointerParams
+---@field Kind "Target"|"Arrow"
+---@field DoorRadius number
+---@field ConfigType any
+---@field Animated boolean?
+---@field SpritePath string?
+---@field SpriteSuffix (fun(): string)?
 
----@param effect EntityEffect
-local function IsAnyEdithTarget(effect)
-    return targetArrows[effect.Variant] or false
+---@type table<integer, PointerParams>
+local pointers = {}
+
+---@param variant integer
+---@param params PointerParams
+function mod.RegisterPointer(variant, params)
+	pointers[variant] = params
 end
 
 local function interpolateVector2D(vectorA, vectorB, t)
 	local minT = (1 - t)
-    return Vector(minT * vectorA.X + t * vectorB.X, minT * vectorA.Y + t * vectorB.Y)
+	return Vector(minT * vectorA.X + t * vectorB.X, minT * vectorA.Y + t * vectorB.Y)
 end
 
 ---@param effect EntityEffect
@@ -45,13 +51,13 @@ end
 ---@param rgbState number
 ---@return number rgbState
 local function ApplyRGBOrSolidColor(effect, rgbColor, solidColor, rgbMode, rgbSpeed, rgbState)
-    if rgbMode then
-        rgbState = Helpers.RGBFunction(rgbColor, rgbSpeed, rgbState)
-        Helpers.ChangeColor(effect, rgbColor.R, rgbColor.G, rgbColor.B)
-    else
-        Helpers.ChangeColor(effect, solidColor.Red, solidColor.Green, solidColor.Blue)
-    end
-    return rgbState
+	if rgbMode then
+		rgbState = Helpers.RGBFunction(rgbColor, rgbSpeed, rgbState)
+		Helpers.ChangeColor(effect, rgbColor.R, rgbColor.G, rgbColor.B)
+	else
+		Helpers.ChangeColor(effect, solidColor.Red, solidColor.Green, solidColor.Blue)
+	end
+	return rgbState
 end
 
 local targetSprite = Sprite("gfx/edith rebuilt target.anm2", true)
@@ -126,22 +132,14 @@ local function SyncMarkedTarget(effect, player)
 	markedTarget.Visible = false
 end
 
-local Targets = {
-	[Vars.EFFECT_EDITH_TARGET] = true,
-	[Vars.EFFECT_EDITH_C_TARGET] = true
-}
-
 ---@param effect EntityEffect
 ---@param player EntityPlayer
-local function EdithTargetManagement(effect, player)
-	if not Targets[effect.Variant] then return end
+---@param pointer PointerParams
+local function EdithTargetManagement(effect, player, pointer)
+	local isBeastRoom = level:GetCurrentRoomDesc().Data.Name == "Beast Room"
 
-	local params = Edith.GetJumpStompParams(player)
-	local RoomName = level:GetCurrentRoomDesc().Data.Name
-	local isBeastRoom = RoomName == "Beast Room"
-
-	if effect.Variant == Vars.EFFECT_EDITH_TARGET then
-		UpdateTargetAnimation(effect, player, params)
+	if pointer.Animated then
+		UpdateTargetAnimation(effect, player, Edith.GetJumpStompParams(player))
 		HandleVestigeDrag(effect, player)
 	end
 
@@ -163,12 +161,10 @@ end
 ---@param effect EntityEffect
 ---@param player EntityPlayer
 local function ArrowUpdate(effect, player)
-	if effect.Variant ~= Vars.EFFECT_EDITH_B_TARGET then return end
-
 	local playerData = data(player)
 	local effectData = data(effect)
 
-	local charge = modules.TEDITH.GetHopDashCharge(player, false, false)
+	local charge = TEdith.GetHopDashCharge(player, false, false)
 	local sprite = effect:GetSprite()
 	local isRedirect = playerData.IsRedirectioningMove
 
@@ -194,7 +190,7 @@ mod:AddCallback(ModCallbacks.MC_NPC_UPDATE, function (_, npc)
 	local capsule = npc:GetCollisionCapsule()
 
 	for _, ent in ipairs(Isaac.FindInCapsule(capsule, EntityPartition.EFFECT)) do
-		if ent.Variant ~= Vars.EFFECT_EDITH_TARGET then goto continue end		
+		if ent.Variant ~= Vars.EFFECT_EDITH_TARGET then goto continue end
 		local player = ent.SpawnerEntity:ToPlayer()
 		if not player then goto continue end
 		ent.Velocity = (player.Position - npc.Position):Resized(20)
@@ -207,8 +203,8 @@ local isTDOV = (currentDate.month == 3 and currentDate.day == 31)
 
 ---@param effect EntityEffect
 mod:AddCallback(ModCallbacks.MC_POST_EFFECT_INIT, function (_, effect)
-	if not IsAnyEdithTarget(effect) then return end
-	Isaac.RunCallback(mod.Enums.Callbacks.TARGET_SPRITE_CHANGE, effect)
+	if not pointers[effect.Variant] then return end
+	Isaac.RunCallback(enums.Callbacks.TARGET_SPRITE_CHANGE, effect)
 end)
 
 local targetlineColor = Color(1, 1, 1, 1)
@@ -217,51 +213,51 @@ local targetlineColor = Color(1, 1, 1, 1)
 ---@param player EntityPlayer
 ---@param saveData EdithData
 local function DrawTargetLine(effect, player, saveData)
-    if not saveData.TargetLine then return end
+	if not saveData.TargetLine then return end
 
-    local effectSprite = effect:GetSprite()
-    local color = effect.Color
-    local frameLimit = Helpers.When(effectSprite:GetAnimation(), tables.FrameLimits, 0)
-    local isObscure = effectSprite:GetFrame() >= frameLimit
-    local lineColor = GetTargetVisualParams(saveData.TargetDesign.Design).LineColor or color
-    targetlineColor:SetColorize(lineColor.R, lineColor.G, lineColor.B, 1)
-    drawLine(player.Position, effect.Position, targetlineColor, isObscure)
+	local effectSprite = effect:GetSprite()
+	local color = effect.Color
+	local frameLimit = Helpers.When(effectSprite:GetAnimation(), tables.FrameLimits, 0)
+	local isObscure = effectSprite:GetFrame() >= frameLimit
+	local lineColor = GetTargetVisualParams(saveData.TargetDesign.Design).LineColor or color
+	targetlineColor:SetColorize(lineColor.R, lineColor.G, lineColor.B, 1)
+	drawLine(player.Position, effect.Position, targetlineColor, isObscure)
 end
 
 ---@param effect EntityEffect
 ---@param saveData EdithData
 ---@param effectData table
 local function ApplyEffectColor(effect, saveData, effectData)
-    effectData.RGBState = ApplyRGBOrSolidColor(
-        effect,
-        RGBColors.Target,
-        saveData.TargetColor,
-        saveData.RGBMode,
-        saveData.RGBSpeed,
-        effectData.RGBState
-    )
+	effectData.RGBState = ApplyRGBOrSolidColor(
+		effect,
+		RGBColors.Target,
+		saveData.TargetColor,
+		saveData.RGBMode,
+		saveData.RGBSpeed,
+		effectData.RGBState
+	)
 
-    local isDesign1 = saveData.TargetDesign.Idx == 1
-    local activeColor = saveData.RGBMode and RGBColors.Target or effect.Color
-    local newColor = (not isTDOV and isDesign1) and activeColor or Color.Default
-    effect:SetColor(newColor, -1, 100, false, false)
+	local isDesign1 = saveData.TargetDesign.Idx == 1
+	local activeColor = saveData.RGBMode and RGBColors.Target or effect.Color
+	local newColor = (not isTDOV and isDesign1) and activeColor or Color.Default
+	effect:SetColor(newColor, -1, 100, false, false)
 end
 
 ---@param effect EntityEffect
 ---@param player EntityPlayer
 ---@param saveData EdithData
 local function EdithTargetRender(effect, player, saveData)
-    local effectData = data(effect)
-    effectData.RGBState = effectData.RGBState or 0
+	local effectData = data(effect)
+	effectData.RGBState = effectData.RGBState or 0
 
-    ApplyEffectColor(effect, saveData, effectData)
-    DrawTargetLine(effect, player, saveData)
+	ApplyEffectColor(effect, saveData, effectData)
+	DrawTargetLine(effect, player, saveData)
 end
 
 ---@param effect EntityEffect
 ---@param player EntityPlayer
 local function UpdateArrowRotation(effect, player, saveData)
-    if not (saveData.ArrowDesign ~= 2 and not Helpers.IsGrudgeChallenge()) then return end
+	if not (saveData.ArrowDesign ~= 2 and not Helpers.IsGrudgeChallenge()) then return end
 	effect:GetSprite().Rotation = TEdith.GetHopParryParams(player).HopDirection:GetAngleDegrees()
 end
 
@@ -269,91 +265,92 @@ end
 ---@param player EntityPlayer
 ---@param saveData TEdithData
 local function TaintedEdithArrowRender(effect, player, saveData)
-    local effectData = data(effect)
+	local effectData = data(effect)
 
 	effectData.RGBState = effectData.RGBState or 0
-    effect.Visible = effect.FrameCount > 1
+	effect.Visible = effect.FrameCount > 1
 
-    UpdateArrowRotation(effect, player, saveData)
-    effectData.RGBState = ApplyRGBOrSolidColor(
-        effect,
-        RGBColors.Arrow,
-        saveData.ArrowColor,
-        saveData.RGBMode,
-        saveData.RGBSpeed,
-        effectData.RGBState
-    )
+	UpdateArrowRotation(effect, player, saveData)
+	effectData.RGBState = ApplyRGBOrSolidColor(
+		effect,
+		RGBColors.Arrow,
+		saveData.ArrowColor,
+		saveData.RGBMode,
+		saveData.RGBSpeed,
+		effectData.RGBState
+	)
 end
 
-local doorRadius = {
-	[Vars.EFFECT_EDITH_TARGET] = 28,
-	[Vars.EFFECT_EDITH_B_TARGET] = 20,
-	[Vars.EFFECT_EDITH_C_TARGET] = 25,
+local renderers = {
+	Target = EdithTargetRender,
+	Arrow = TaintedEdithArrowRender,
 }
 
----@param effect EntityEffect
-mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, function(_, effect)
-	if not IsAnyEdithTarget(effect) then return end
-	local player = effect.SpawnerEntity:ToPlayer()
-	local radius = doorRadius[effect.Variant]
-
-    if not player then return end
-
-	targetArrow.TargetDoorManager(effect, player, radius)
-    EdithTargetManagement(effect, player)
-	ArrowUpdate(effect, player)
-end)
-
----@param effect EntityEffect
-mod:AddCallback(ModCallbacks.MC_PRE_EFFECT_RENDER, function(_, effect)
-	if room:GetRenderMode() == RenderMode.RENDER_WATER_REFLECT then return false end
-	if not IsAnyEdithTarget(effect) then return end
-
-	local player = effect.SpawnerEntity:ToPlayer()
-
-    if not player then return end
-
-	local isTarget = effect.Variant == Vars.EFFECT_EDITH_TARGET
-	local dataType = isTarget and enums.ConfigDataTypes.EDITH or enums.ConfigDataTypes.TEDITH
-	local confData = Helpers.GetConfigData(dataType) ---@cast confData EdithData|TEdithData	
-	local func = isTarget and EdithTargetRender or TaintedEdithArrowRender
-
-	func(effect, player, confData)
-end)
-
 local function GetTargetDesignSuffix()
-	local MenuSprite = Helpers.GetConfigData(ConfigData.EDITH).TargetDesign
-	local design = MenuSprite.Design
-
+	local design = Helpers.GetConfigData(ConfigData.EDITH).TargetDesign.Design
 	local isColor = design == "Choose Color" or design == ""
 	return isColor and "" or ("_" .. design)
 end
 
 local function GetArrowDesignSuffix()
 	local MenuSprite = Helpers.GetConfigData(ConfigData.TEDITH).ArrowDesign
-	local design = Helpers.IsGrudgeChallenge() and "_grudge" or tables.ArrowSuffix[MenuSprite]
-	return design
+	return Helpers.IsGrudgeChallenge() and "_grudge" or tables.ArrowSuffix[MenuSprite]
 end
 
-local spriteParams = {
-	[Vars.EFFECT_EDITH_TARGET] = {
-		path = misc.TargetPath,
-		suffix = GetTargetDesignSuffix,
-	} ,
-	[Vars.EFFECT_EDITH_B_TARGET] = {
-		path = misc.ArrowPath,
-		suffix = GetArrowDesignSuffix,
-	},
-}
+mod.RegisterPointer(Vars.EFFECT_EDITH_TARGET, {
+	Kind = "Target",
+	DoorRadius = 28,
+	ConfigType = ConfigData.EDITH,
+	Animated = true,
+	SpritePath = misc.TargetPath,
+	SpriteSuffix = GetTargetDesignSuffix,
+})
+
+mod.RegisterPointer(Vars.EFFECT_EDITH_B_TARGET, {
+	Kind = "Arrow",
+	DoorRadius = 20,
+	ConfigType = ConfigData.TEDITH,
+	SpritePath = misc.ArrowPath,
+	SpriteSuffix = GetArrowDesignSuffix,
+})
+
+mod.GetTargetDesignSuffix = GetTargetDesignSuffix
+
+---@param effect EntityEffect
+mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, function(_, effect)
+	local pointer = pointers[effect.Variant]
+	if not pointer then return end
+
+	local player = effect.SpawnerEntity:ToPlayer()
+	if not player then return end
+
+	targetArrow.TargetDoorManager(effect, player, pointer.DoorRadius)
+
+	if pointer.Kind == "Target" then
+		EdithTargetManagement(effect, player, pointer)
+	else
+		ArrowUpdate(effect, player)
+	end
+end)
+
+---@param effect EntityEffect
+mod:AddCallback(ModCallbacks.MC_PRE_EFFECT_RENDER, function(_, effect)
+	if room:GetRenderMode() == RenderMode.RENDER_WATER_REFLECT then return false end
+
+	local pointer = pointers[effect.Variant]
+	if not pointer then return end
+
+	local player = effect.SpawnerEntity:ToPlayer()
+	if not player then return end
+
+	local confData = Helpers.GetConfigData(pointer.ConfigType) ---@cast confData EdithData|TEdithData
+	renderers[pointer.Kind](effect, player, confData)
+end)
 
 ---@param effect EntityEffect
 mod:AddCallback(enums.Callbacks.TARGET_SPRITE_CHANGE, function(_, effect)
-	local sprite = spriteParams[effect.Variant]
+	local pointer = pointers[effect.Variant]
+	if not (pointer and pointer.SpritePath) then return end
 
-	if not sprite then return end
-
-	local path = sprite.path
-	local suffix = sprite.suffix()
-
-	effect:GetSprite():ReplaceSpritesheet(0, path .. suffix .. ".png", true)
+	effect:GetSprite():ReplaceSpritesheet(0, pointer.SpritePath .. pointer.SpriteSuffix() .. ".png", true)
 end)
