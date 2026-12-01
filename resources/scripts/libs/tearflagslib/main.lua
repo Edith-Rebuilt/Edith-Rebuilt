@@ -513,8 +513,6 @@ function mod.ApplyVanillaTearFlagEffectsToEntity(entity, flags, player, flagsSou
 	player = player or Isaac.GetPlayer()
 	params = params or {}
 
-	print("flags:",flags)
-
 	local position = params.PositionOverride or (flagsSource and flagsSource.Position) or (entity.Position + (player.Position - entity.Position):Resized(entity.Size + 7))
 	local velocity = params.VelocityOverride or (flagsSource and flagsSource.Velocity) or (entity.Position - player.Position)
 	if params.RemoveStickyTears then flags = flags &~ mod.STICKY_TEAR_FLAGS end
