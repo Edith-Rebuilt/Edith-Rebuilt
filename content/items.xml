@@ -233,6 +233,7 @@
 		quality="2"
 		tags="offensive summonable"
 		achievement="Chunk of Basalt"
+		hidden="true"
 	/>
 
 	<passive
