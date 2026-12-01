@@ -62,9 +62,6 @@ local function ManageSpeedReduction(player)
     player:AddCacheFlags(CacheFlag.CACHE_SPEED, true)
 end
 
-
--- #region Callbacks
-
 mod:AddCallback(ModCallbacks.MC_POST_PEFFECT_UPDATE, function(_, player)
     local runSave = saveManager.GetRunSave(player)
     if not runSave then return end
@@ -100,4 +97,3 @@ mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, function()
         ::continue::
     end
 end)
--- #endregion Callbacks

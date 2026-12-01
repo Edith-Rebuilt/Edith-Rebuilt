@@ -138,7 +138,7 @@ function Stomp.EdithStomp(parent, params, breakGrid)
 		HandleStompedEnemy(parent, ent, params, saltedTime, numTears, maths)
 
 		if ent.Type == EntityType.ENTITY_FROZEN_ENEMY then
-			print(parent:ForceCollide(ent, false))
+			-- print(parent:ForceCollide(ent, false))
 			-- mod.Modules.HELPERS.TriggerPush(ent, parent, 20)
 		end
 		::continue::

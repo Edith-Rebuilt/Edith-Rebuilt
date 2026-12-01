@@ -16,8 +16,6 @@
 local mod = EdithRebuilt
 local enums = mod.Enums
 
-mod:AddCallback(ModCallbacks.MC_POST_MODS_LOADED, function ()
-    if not RunicTablet then return end
+EdithRebuilt.PatchesLoader.RegisterPatch("RunicTablet", function ()
     RunicTablet.Collectible.RunicTablet.CUSTOM_EFFECTS[enums.Card.CARD_SOUL_EDITH] = true
 end)
-
