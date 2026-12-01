@@ -19,15 +19,35 @@ local Land = {}
 
 local damageFlags = DamageFlag.DAMAGE_CRUSH | DamageFlag.DAMAGE_IGNORE_ARMOR
 
+TearFlagsLib.RegisterWeapon("ERB_EDITH_BODY")
+
+TearFlagsLib.RegisterWeaponIdentityFunction(TearFlagsLib.WeaponFlag.ERB_EDITH_BODY, function(entity)
+	local player = entity:ToPlayer() ---@cast player EntityPlayer?
+
+	return player and mod.Modules.PLAYER.IsAnyEdith(player)
+end)
+
 ---@param ent Entity
----@param dealEnt Entity
+---@param dealEnt EntityPlayer
 ---@param damage number
 ---@param knockback number
 function Land.LandDamage(ent, dealEnt, damage, knockback)
 	local Helpers = mod.Modules.HELPERS
 	if not Helpers.IsEnemy(ent) then return end
 
-	ent:TakeDamage(damage, damageFlags, EntityRef(dealEnt), 0)
+	local tearFlags = dealEnt:GetTearHitParams(WeaponType.WEAPON_TEARS).TearFlags
+
+	TearFlagsLib.ApplyVanillaTearFlagEffectsToEntity(ent, tearFlags, dealEnt)
+	TearFlagsLib.ApplyWeaponTearFlags(
+		ent,
+		dealEnt,
+		dealEnt,
+		TearFlagsLib.EstimateWeaponFlagFromEntity(dealEnt),
+		true
+	)
+
+	TearFlagsLib.DamageEntity(ent, damage, damageFlags, dealEnt)
+
 	Helpers.TriggerPush(ent, dealEnt, knockback)
 end
 
