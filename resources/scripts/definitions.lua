@@ -209,7 +209,8 @@ EdithRebuilt.Enums = {
 		Level = game:GetLevel(),
 		PGD = Isaac.GetPersistentGameData(),
 		ItemPool = game:GetItemPool(),
-		HUD = game:GetHUD()
+		HUD = game:GetHUD(),
+		ItemConfig = Isaac.GetItemConfig(),
 	},
 	---@enum SaltTypes
 	SaltTypes = {
