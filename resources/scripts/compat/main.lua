@@ -49,7 +49,7 @@ end
 ---@field callback ModCallbacks|string
 ---@field func function
 ---@field param any?
----@field priority integer?
+---@field priority CallbackPriority?
 
 ---@alias CompatScript CompatCallbackEntry|CompatCallbackEntry[]|function
 
