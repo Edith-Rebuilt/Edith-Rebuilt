@@ -3,21 +3,18 @@ local enums = mod.Enums
 local edithCallbacks = enums.Callbacks
 
 local modules = mod.Modules
-local Player = modules.PLAYER
 local Helpers = modules.HELPERS
-
-local bridgeBombs = FiendFolio.ITEM.COLLECTIBLE.BRIDGE_BOMBS
 
 local utils = enums.Utils
 local room = utils.Room
 local sfx = utils.SFX
 
 return {
-	{
-		---@param player EntityPlayer
-		---@param params EdithJumpStompParams
+    {
+        ---@param player EntityPlayer
+        ---@param params EdithJumpStompParams
 		func = function(_, player, params)
-            if not player:HasCollectible(bridgeBombs) then return end
+            if not player:HasCollectible(FiendFolio.ITEM.COLLECTIBLE.BRIDGE_BOMBS) then return end
             if room:GetType() == RoomType.ROOM_BOSS and room:GetBossID() == BossType.MEGA_SATAN then return end
 
             local pos = player.Position

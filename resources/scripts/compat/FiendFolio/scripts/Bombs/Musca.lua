@@ -1,15 +1,13 @@
 local mod = EdithRebuilt
 local edithCallbacks = mod.Enums.Callbacks
 
-local musca = FiendFolio.ITEM.COLLECTIBLE.MUSCA
-
 return {
     ---@param player EntityPlayer
     ---@param params EdithJumpStompParams
     func = function (_, player, params)
-        if not player:HasCollectible(musca) then return end
+        if not player:HasCollectible(FiendFolio.ITEM.COLLECTIBLE.MUSCA) then return end
 
-        local rng = player:GetCollectibleRNG(musca)
+        local rng = player:GetCollectibleRNG(FiendFolio.ITEM.COLLECTIBLE.MUSCA)
 
         for i = 1, 3 do
             local randAngle = rng:RandomInt(360)

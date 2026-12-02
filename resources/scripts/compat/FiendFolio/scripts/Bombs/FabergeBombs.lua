@@ -3,12 +3,11 @@ local enums = mod.Enums
 local edithCallbacks = enums.Callbacks
 local Player = mod.Modules.PLAYER
 
-local fabergeBombs = FiendFolio.ITEM.COLLECTIBLE.FABERGE_BOMBS
 local goldenDecrementation = 1
 
 local function getFractionalCoinSpawnMultiplier(player) -- Maybe other things can increase this, I love shitty little random synergies that don't matter, I'm open to ideas
 	return math.min(10,
-		(1 + 0.3 * math.max(0, player:GetCollectibleNum(fabergeBombs) - 1)) *
+		(1 + 0.3 * math.max(0, player:GetCollectibleNum(FiendFolio.ITEM.COLLECTIBLE.FABERGE_BOMBS) - 1)) *
 		(1.09 ^ player:GetCollectibleNum(FiendFolio.ITEM.COLLECTIBLE.PAK_CHOI)) -- :)
 	)
 end
@@ -18,7 +17,7 @@ return {
 		---@param player EntityPlayer
 		---@param params EdithJumpStompParams
 		func = function(_, player, params)
-			if not player:HasCollectible(fabergeBombs) then return end
+			if not player:HasCollectible(FiendFolio.ITEM.COLLECTIBLE.FABERGE_BOMBS) then return end
 
 			local bombData = FiendFolio:GetEntityData(player)
 			local frame = enums.Utils.Game:GetFrameCount()
@@ -26,7 +25,7 @@ return {
 				return
 			end
 
-			local rng = player:GetCollectibleRNG(fabergeBombs)
+			local rng = player:GetCollectibleRNG(FiendFolio.ITEM.COLLECTIBLE.FABERGE_BOMBS)
 			local minSpawns = bombData.FFIsScatter and 1 or 10
 			local realDecrementation = player:HasGoldenBomb() and goldenDecrementation or 1
 			
