@@ -179,7 +179,7 @@ local function AddTaintedEdithOptions()
 				local hoodPath = check and misc.GrudgeHoodPath or misc.TEdithHoodPath
 
 				for _, player in ipairs(PlayerManager.GetPlayers()) do
-					if not Player.IsEdith(player, true) then goto continue end
+					if not Player.IsEdith(player, true) then continue end
 
 					if check == true then
 						Player.SetChallengeSprite(player, enums.Challenge.CHALLENGE_GRUDGE)
@@ -188,7 +188,6 @@ local function AddTaintedEdithOptions()
 					end
 
 					Player.SetHoodSprite(player, hoodPath)
-					::continue::
 				end
 			end,
 		false)

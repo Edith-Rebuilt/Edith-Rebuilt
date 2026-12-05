@@ -142,7 +142,7 @@ local function AddEdithOptions()
 				local hoodPath = check and misc.VestigeHoodPath or misc.EdithHoodPath
 
 				for _, player in ipairs(PlayerManager.GetPlayers()) do
-					if not Player.IsEdith(player, false) then goto continue end
+					if not Player.IsEdith(player, false) then continue end
 
 					if check == true then
 						Player.SetChallengeSprite(player, enums.Challenge.CHALLENGE_VESTIGE)
@@ -151,7 +151,6 @@ local function AddEdithOptions()
 					end
 
 					Player.SetHoodSprite(player, hoodPath)
-					::continue::
 				end
 			end,
 		false)

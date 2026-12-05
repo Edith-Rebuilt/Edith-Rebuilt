@@ -83,11 +83,9 @@ local function recorrerTablaImGui(tabla, prefijo)
         if type(valor) == "table" then
             recorrerTablaImGui(valor, prefijo .. clave .. ".")
         else
-			if ImGui.ElementExists(valor) then goto continue end
-            if string.find(valor, "Tainted") then goto continue end
+			if ImGui.ElementExists(valor) then continue end
+            if string.find(valor, "Tainted") then continue end
             elementTab[clave] = valor
-
-            ::continue::
         end
     end
 end
@@ -147,9 +145,8 @@ end
 mod:AddCallback(ModCallbacks.MC_POST_RENDER, ImGuiMods.PROGRESS.Update)
 function ImGuiMod.DestroyImGuiOptions()
 	for _, ID in pairs(elementTab) do
-		if not ImGui.ElementExists(ID) then goto continue end
+		if not ImGui.ElementExists(ID) then continue end
 		ImGui.RemoveElement(ID)
-		::continue::
 	end
 end
 
