@@ -291,7 +291,7 @@ end
 local function CalcParryCooldown(isTaintedEdith, perfectParry, hasBirthcake)
     if not isTaintedEdith then return 0 end
     if not perfectParry then return 25 end
-    return hasBirthcake and 10 or 12
+    return 12
 end
 
 ---@param entities Entity[]
