@@ -234,10 +234,7 @@ local function PerfectParryManager(player, ent, HopParams, isTaintedEdith, hasBi
     local shouldTriggerFireJets =
         (isTaintedEdith and hasBirthright)
         or Player.IsJudasWithBirthright(player)
-    local cinderMultiplier =
-        modules.STATUS_EFFECTS.EntHasStatusEffect(ent, status.CINDER)
-        and 1.25
-        or 1
+    local cinderMultiplier = modules.STATUS_EFFECTS.EntHasStatusEffect(ent, status.CINDER) ? 1.25 : 1
 
     Isaac.RunCallback(callbacks.PERFECT_PARRY, player, ent, HopParams)
 
@@ -265,25 +262,15 @@ end
 local function CalcParryDamage(player, hopParams, isTaintedEdith)
     local modules = mod.Modules
     local Maths = modules.MATHS
+    local Player = modules.PLAYER
 
     local rawFormula = (13.5 + player.Damage) / 1.5
-    local birthrightMultiplier =
-        player:HasCollectible(CollectibleType.COLLECTIBLE_BIRTHRIGHT)
-        and 1.25
-        or 1
-    local hasBirthcake =
-        BirthcakeRebaked
-        and player:HasTrinket(BirthcakeRebaked.Birthcake.ID)
-        or false
+    local birthrightMultiplier = Player.PlayerHasBirthright(player) ? 1.25 : 1
     local multishotMultiplier = Maths.Round(
         Maths.exp(modules.PLAYER.GetNumTears(player), 1, 0.5),
         2
     )
-    local damage =
-        rawFormula
-        * birthrightMultiplier
-        * (hasBirthcake and 1.15 or 1)
-        * multishotMultiplier
+    local damage = rawFormula * birthrightMultiplier * multishotMultiplier
 
     if isTaintedEdith then
         local heat = hopParams.ParryHeat
