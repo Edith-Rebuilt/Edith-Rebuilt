@@ -208,7 +208,7 @@ function StatusEffects.TriggerSpiceEffect(ent, spice, radius, knockback)
     local JudasBR = player and modules.PLAYER.IsJudasWithBirthright(player) or false
 
     for _, enemy in ipairs(Isaac.FindInRadius(ent.Position, radius, EntityPartition.ENEMY)) do
-        if not Helpers.IsEnemy(enemy) then goto continue end
+        if not Helpers.IsEnemy(enemy) then continue end
         Helpers.TriggerPush(enemy, ent, knockback)
         StatusEffects.SetStatusEffect(spice.ID, enemy, spice.Duration, ent)
 
@@ -216,8 +216,6 @@ function StatusEffects.TriggerSpiceEffect(ent, spice, radius, knockback)
             enemy:TakeDamage(player.Damage, 0, EntityRef(player), 0)
             enemy:AddBurn(EntityRef(player), 120, 3.5)
         end
-
-        ::continue::
     end
 end
 

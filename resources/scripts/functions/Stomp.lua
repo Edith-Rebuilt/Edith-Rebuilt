@@ -133,7 +133,7 @@ function Stomp.EdithStomp(parent, params, breakGrid)
 
 	for _, ent in ipairs(params.StompedEntities) do
 		
-		if GetPtrHash(parent) == GetPtrHash(ent) then goto continue end
+		if GetPtrHash(parent) == GetPtrHash(ent) then continue end
 		-- print(ent.Type)
 		HandleStompedEnemy(parent, ent, params, saltedTime, numTears, maths)
 
@@ -141,7 +141,6 @@ function Stomp.EdithStomp(parent, params, breakGrid)
 			-- print(parent:ForceCollide(ent, false))
 			-- mod.Modules.HELPERS.TriggerPush(ent, parent, 20)
 		end
-		::continue::
 	end
 
 	if breakGrid then

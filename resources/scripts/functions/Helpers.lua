@@ -71,11 +71,10 @@ function Helpers.ForEachGridInRadius(pos, radius, func)
 	for i = 0, room:GetGridSize() do
 		local grid = room:GetGridEntity(i)
 
-		if not grid then goto continue end
-		if (pos - grid.Position):LengthSquared() > radius^2 then goto continue end
+		if not grid then continue end
+		if (pos - grid.Position):LengthSquared() > radius^2 then continue end
 
 		func(grid)
-		::continue::
 	end
 end
 
@@ -182,17 +181,16 @@ function Helpers.GetNearestEnemy(player)
     local playerPos = player.Position
 
     for _, enemy in ipairs(Helpers.GetEnemies()) do
-        if enemy:HasEntityFlags(EntityFlag.FLAG_CHARM) then goto continue end
+        if enemy:HasEntityFlags(EntityFlag.FLAG_CHARM) then continue end
 
         local enemyPos = enemy.Position
         local distanceToPlayer = enemyPos:DistanceSquared(playerPos)
 
-        if distanceToPlayer >= closestDistance*closestDistance then goto continue end
-        if not room:CheckLine(playerPos, enemyPos, LineCheckMode.PROJECTILE, 0, false, false) then goto continue end
+        if distanceToPlayer >= closestDistance*closestDistance then continue end
+        if not room:CheckLine(playerPos, enemyPos, LineCheckMode.PROJECTILE, 0, false, false) then continue end
 
         closestEnemy = enemy
         closestDistance = distanceToPlayer
-        ::continue::
     end
 
     return closestEnemy
@@ -240,9 +238,8 @@ end
 function Helpers.GetEnemies()
     local enemyTable = {}
     for _, ent in ipairs(Isaac.GetRoomEntities()) do
-        if not Helpers.IsEnemy(ent) then goto continue end
+        if not Helpers.IsEnemy(ent) then continue end
         table.insert(enemyTable, ent)
-		::continue::
     end
     return enemyTable
 end

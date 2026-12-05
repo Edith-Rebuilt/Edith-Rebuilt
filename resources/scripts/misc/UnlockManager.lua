@@ -110,12 +110,11 @@ local function ThankYou()
     local isComplete = true
 
     for _, v in pairs(achievements) do
-        if v == achievements.ACHIEVEMENT_THANK_YOU then goto continue end
+        if v == achievements.ACHIEVEMENT_THANK_YOU then continue end
         if not pgd:Unlocked(v) then
             isComplete = false
             break
         end
-        ::continue::
     end
 
     if not isComplete then return end

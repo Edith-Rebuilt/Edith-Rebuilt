@@ -243,11 +243,10 @@ mod:AddCallback(ModCallbacks.MC_PRE_GRID_ENTITY_PRESSUREPLATE_UPDATE, function(_
 	for _, ent in ipairs(playersInPlateRadius) do
 		local player = ent:ToPlayer() ---@cast player EntityPlayer
 
-		if not Player.IsEdith(player, false) then goto continue end
-		if not Jump.IsJumping(player) then goto continue end
+		if not Player.IsEdith(player, false) then continue end
+		if not Jump.IsJumping(player) then continue end
 
 		cancelUpdate = true
-		::continue::
 	end
 
 	if cancelUpdate then return false end
@@ -545,11 +544,10 @@ mod:AddCallback(ModCallbacks.MC_POST_BOMB_UPDATE, function(_, bomb)
 
 	for _, ent in ipairs(Isaac.FindInRadius(bomb.Position, helpers.GetBombRadiusFromDamage(bomb.ExplosionDamage), EntityPartition.PLAYER)) do
 		local player = ent:ToPlayer() ---@cast player EntityPlayer
-		if not Player.IsEdith(player, false) then goto continue end
+		if not Player.IsEdith(player, false) then continue end
 
 		data(player).BombPropulsion = true
 		EdithMod.ExplosionRecoil(player, params(player), bomb)
-		::continue::
 	end
 end)
 
@@ -608,11 +606,10 @@ local function CancelGridUpdate(_, GridEnt)
 	for _, ent in ipairs(playersInPlateRadius) do
 		local player = ent:ToPlayer() ---@cast player EntityPlayer
 
-		if not Player.IsEdith(player, false) then goto continue end
-		if not Jump.IsJumping(player) then goto continue end
+		if not Player.IsEdith(player, false) then continue end
+		if not Jump.IsJumping(player) then continue end
 
 		cancelUpdate = true
-		::continue::
 	end
 
 	if cancelUpdate then return false end

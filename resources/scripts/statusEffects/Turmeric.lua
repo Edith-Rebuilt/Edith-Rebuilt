@@ -17,12 +17,11 @@ end
 ---@param entity Entity
 local function SetTurmeric(entity)
 	for _, enemy in ipairs(Isaac.FindInRadius(entity.Position, 60, EntityPartition.ENEMY)) do
-		if not Helpers.IsEnemy(enemy) then goto continue end
-		if not ModRNG.RandomBoolean(rng, 0.4) then goto continue end
+		if not Helpers.IsEnemy(enemy) then continue end
+		if not ModRNG.RandomBoolean(rng, 0.4) then continue end
 
 		SpawnTurmericCloud(entity)
 		Status.SetStatusEffect(effects.TURMERIC, enemy, 90, entity)
-		::continue::
 	end
 end
 

@@ -550,7 +550,7 @@ function Land.TriggerLandenemyJump(player, enemyTable, knockback, height, speed)
 	local Helpers = mod.Modules.HELPERS
 
 	for _, ent in ipairs(enemyTable) do
-		if not Helpers.IsEnemy(ent) then goto continue end
+		if not Helpers.IsEnemy(ent) then continue end
 
 		local PushFactor = Helpers.GetPushFactor(ent)
 
@@ -561,7 +561,6 @@ function Land.TriggerLandenemyJump(player, enemyTable, knockback, height, speed)
 			Tags = "EdithRebuilt_EnemyJump",
 			Flags = JumpLib.Flags.COLLISION_GRID
 		})
-		::continue::
 	end
 end
 

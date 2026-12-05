@@ -49,9 +49,8 @@ end
 ---@param player EntityPlayer
 local function DespawnExistingSaltCreeps(player)
     for _, entity in ipairs(Isaac.FindByType(EntityType.ENTITY_EFFECT, EffectVariant.PLAYER_CREEP_RED, enums.SubTypes.SALT_CREEP)) do
-        if GetPtrHash(entity.SpawnerEntity) ~= GetPtrHash(player) then goto continue end
+        if GetPtrHash(entity.SpawnerEntity) ~= GetPtrHash(player) then continue end
         entity:ToEffect():SetTimeout(1)
-        ::continue::
     end
 end
 

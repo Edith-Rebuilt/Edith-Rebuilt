@@ -31,9 +31,8 @@ local function TriggerDamage(player)
         ent:TakeDamage(playerDamage * (Maths.exp(40 / enemyDist, 1, 1.2)) * judasMult, 0, playerRef, 0)
         ent:AddBurn(EntityRef(player), 83, fireDamage)
 
-        if enemyDist > FOTU.PUSH_MAX_DISTANCE then goto continue end
+        if enemyDist > FOTU.PUSH_MAX_DISTANCE then continue end
         Helpers.TriggerPush(ent, player, 20 * judasMult)
-        ::continue::
     end
 end
 

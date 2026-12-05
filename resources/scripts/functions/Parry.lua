@@ -52,14 +52,7 @@ function Parry.TaintedEdithHop(player, HopParams)
         Land.HandleEntityInteraction(entity, player, HopParams.HopKnockback)
         Land.LandDamage(entity, player, HopParams.HopDamage, HopParams.HopKnockback)
 
-        if not modules.HELPERS.IsEnemy(entity) then
-            goto continue
-        end
-
-        local npc = entity:ToNPC()
-        if npc then
-            npc:ApplyTearflagEffects(entity.Position, player.TearFlags, player, player.Damage)
-        end
+        if not modules.HELPERS.IsEnemy(entity) then continue end
 
         modules.STATUS_EFFECTS.SetStatusEffect(
             status.CINDER,
@@ -71,8 +64,6 @@ function Parry.TaintedEdithHop(player, HopParams)
         if birthrightCharge > 0 then
             entity:AddBurn(playerRef, burnDuration, burnDamage)
         end
-
-        ::continue::
     end
 end
 

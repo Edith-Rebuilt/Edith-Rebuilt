@@ -84,10 +84,8 @@ mod:AddCallback(enums.Callbacks.TRAIL_SPRITE_CHANGE, Trail.OnTrailSpriteChange)
 
 function Trail:OnNewRoom()
     for _, player in ipairs(PlayerManager.GetPlayers()) do
-        if not Player.IsEdith(player, true) then goto continue end
+        if not Player.IsEdith(player, true) then continue end
         Trail.ResetTEdithTrail(player)
-
-        ::continue::
     end 
 end
 mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, Trail.OnNewRoom)

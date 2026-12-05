@@ -67,10 +67,9 @@ mod:AddCallback(ModCallbacks.MC_POST_PEFFECT_UPDATE, function(_, player)
     if not player:HasCollectible(items.COLLECTIBLE_MOLTEN_CORE) then return end
 
     for _, enemy in ipairs(Isaac.FindInRadius(player.Position, CORE.RADIUS, EntityPartition.ENEMY)) do
-        if not Helpers.IsEnemy(enemy) then goto continue end
+        if not Helpers.IsEnemy(enemy) then continue end
         data(enemy).IsInCoreRadius = true
         ProcessCoreHeat(player, enemy)
-        ::continue::
     end
 end)
 

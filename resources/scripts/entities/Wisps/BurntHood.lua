@@ -21,7 +21,7 @@ mod:AddCallback(callbacks.POST_PARRY_LAND, function (_, player)
     for _, ent in ipairs(Isaac.FindByType(EntityType.ENTITY_FAMILIAR, FamiliarVariant.WISP, BurntHoodID)) do
         local famData = data(ent)
 
-        if not famData.JustSpawned then goto continue end
+        if not famData.JustSpawned then continue end
 
         ent.HitPoints = ent.HitPoints * hpMult
 
@@ -30,7 +30,6 @@ mod:AddCallback(callbacks.POST_PARRY_LAND, function (_, player)
         end
 
         famData.JustSpawned = false
-        ::continue::
     end
 end)
 

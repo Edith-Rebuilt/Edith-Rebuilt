@@ -266,20 +266,19 @@ local function FindDoorHit(pos, vel, playerSize)
     for slot = 0, DoorSlot.DOWN1 do
         local door = room:GetDoor(slot)
 
-        if not door then goto continue end
+        if not door then continue end
 
         local normal = DOOR_NORMALS[slot % 4]
 
-        if vel:Dot(normal) >= 0 then goto continue end
+        if vel:Dot(normal) >= 0 then continue end
 
         local center = door.Position
         local t = RaySweptAABBIntersect(pos, dir, center - halfExtent, center + halfExtent)
 
-        if not t then goto continue end
-        if t > bestT then goto continue end
+        if not t then continue end
+        if t > bestT then continue end
 
         bestDoor, bestNormal, bestT = door, normal, t
-        ::continue::
     end
 
     return bestDoor, bestNormal, bestT

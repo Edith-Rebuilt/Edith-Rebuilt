@@ -55,9 +55,8 @@ mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, function(_, effect)
     if not data(effect).CinnamonCloud then return end
 
     for _, ent in ipairs(Isaac.FindInRadius(effect.Position, 40, EntityPartition.ENEMY)) do
-        if not Helpers.IsEnemy(ent) then goto continue end
+        if not Helpers.IsEnemy(ent) then continue end
         data(ent).IsInCinnamonCloud = true
-        ::continue::
     end
 end, EffectVariant.SMOKE_CLOUD)
 

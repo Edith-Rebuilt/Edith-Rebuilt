@@ -92,8 +92,7 @@ end)
 
 mod:AddCallback(ModCallbacks.MC_POST_NEW_ROOM, function()
     for _, player in ipairs(PlayerManager.GetPlayers()) do
-        if not IsEdithBW(player) then goto continue end
+        if not IsEdithBW(player) then continue end
         room:SetWaterAmount(1)
-        ::continue::
     end
 end)

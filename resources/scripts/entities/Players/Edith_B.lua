@@ -417,13 +417,12 @@ mod:AddCallback(ModCallbacks.MC_POST_PLAYER_NEW_ROOM_TEMP_EFFECTS, function ()
 		for i = 0, DoorSlot.NUM_DOOR_SLOTS do
 			local door = room:GetDoor(i)
 
-			if not door then goto continue end
+			if not door then continue end
 			if not string.find(door:GetSprite():GetLayer(0):GetSpritesheetPath(), "mirror") then break end
 			if door.Position:DistanceSquared(player.Position) > 1600 then break end			
 
 			params.HopDirection.X = -params.HopDirection.X
 			player:SetHeadDirection(VecDir.VectorToDirection(params.HopDirection), 2, true)
-			::continue::
 		end
 	end, enums.PlayerType.PLAYER_EDITH_B)
 

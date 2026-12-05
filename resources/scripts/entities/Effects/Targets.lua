@@ -190,11 +190,10 @@ mod:AddCallback(ModCallbacks.MC_NPC_UPDATE, function (_, npc)
 	local capsule = npc:GetCollisionCapsule()
 
 	for _, ent in ipairs(Isaac.FindInCapsule(capsule, EntityPartition.EFFECT)) do
-		if ent.Variant ~= Vars.EFFECT_EDITH_TARGET then goto continue end
+		if ent.Variant ~= Vars.EFFECT_EDITH_TARGET then continue end
 		local player = ent.SpawnerEntity:ToPlayer()
-		if not player then goto continue end
+		if not player then continue end
 		ent.Velocity = (player.Position - npc.Position):Resized(20)
-		::continue::
 	end
 end, EntityType.ENTITY_ROTGUT)
 

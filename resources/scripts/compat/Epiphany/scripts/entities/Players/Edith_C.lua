@@ -458,13 +458,11 @@ local function StrikeManager(player, flingParams)
     UpdateStrikeStats(player, flingParams, charge)
 
     for _, ent in ipairs(Isaac.FindInCapsule(strikeCapsule, EntityPartition.ENEMY)) do
-        if ent:ToBomb() then goto continue end
+        if ent:ToBomb() then continue end
 		Land.HandleEntityInteraction(ent, player, flingParams.StrikeKnockback)
 
-		if not Helpers.IsEnemy(ent) then goto continue end
+		if not Helpers.IsEnemy(ent) then continue end
 		StrikeEnemy(player, flingParams, ent)
-
-		::continue::
     end
 end
 

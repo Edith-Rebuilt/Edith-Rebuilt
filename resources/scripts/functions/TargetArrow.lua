@@ -289,8 +289,8 @@ function targetArrow.TargetDoorManager(effect, player, triggerDistance)
     for i = 0, DoorSlot.NUM_DOOR_SLOTS do
         local door = room:GetDoor(i)
 
-        if not door then goto continue end
-        if not IsTargetNearDoor(effectPos, door.Position, triggerDistance) then goto continue end
+        if not door then continue end
+        if not IsTargetNearDoor(effectPos, door.Position, triggerDistance) then continue end
 
         local flags = GetDoorFlags(door)
 
@@ -299,7 +299,6 @@ function targetArrow.TargetDoorManager(effect, player, triggerDistance)
         else
             TryOpenDoor(door, flags, player, room:IsClear())
         end
-        ::continue::
     end
 end
 

@@ -78,11 +78,9 @@ mod:AddCallback(ModCallbacks.MC_POST_EFFECT_UPDATE, function(_, effect)
     local capsule = Capsule(effect.Position, Vector.One, 0, 40 * effect.Scale)
 
     for _, ent in ipairs(Isaac.FindInCapsule(capsule, EntityPartition.ENEMY)) do
-        if not Helpers.IsEnemy(ent) then goto continue end
-        if StatusEffects.EntHasStatusEffect(ent, statusEffects.PEPPERED) then goto continue end
+        if not Helpers.IsEnemy(ent) then continue end
+        if StatusEffects.EntHasStatusEffect(ent, statusEffects.PEPPERED) then continue end
 
         StatusEffects.SetStatusEffect(statusEffects.PEPPERED, ent, 90, effect)
-
-        ::continue::
     end
 end, EffectVariant.SMOKE_CLOUD)

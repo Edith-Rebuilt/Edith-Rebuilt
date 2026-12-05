@@ -27,12 +27,11 @@ return {
             for _, ent in ipairs(nearEnts) do
                 local fam = ent:ToFamiliar()
 
-                if not fam then goto continue end
-                if fam.Variant ~= FamiliarVariant.BLOOD_BABY then goto continue end
-                if fam.SubType ~= enums.BloodClotSubtype.SALT then goto continue end
+                if not fam then continue end
+                if fam.Variant ~= FamiliarVariant.BLOOD_BABY then continue end
+                if fam.SubType ~= enums.BloodClotSubtype.SALT then continue end
 
                 mainMod.Modules.HELPERS.ForceSaltTear(tear)
-                ::continue::
             end
         end,
         callback = ModCallbacks.MC_POST_FIRE_TEAR

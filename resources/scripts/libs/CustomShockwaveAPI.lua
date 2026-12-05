@@ -136,9 +136,8 @@ local function load()
 				
 				for i = 0, 359, 10 do
 					pit = room:GetGridEntityFromPos(nextPos + Vector.FromAngle(i):Resized(5)):ToPit()
-					if not pit then goto continue end
+					if not pit then continue end
 					pit:MakeBridge(nil)
-				    ::continue::
 				end
 				CustomShockwaveAPI:SpawnCustomCrackwave(
 					nextPos,
@@ -178,10 +177,9 @@ local function load()
         )
             
 		for _, ent in ipairs(Isaac.FindInRadius(effect.Position, 20 * scale, EntityPartition.ENEMY)) do
-			if ent.Type ~= EntityType.ENTITY_FIREPLACE then goto continue end
-            if ent.Variant ~= 4 then goto continue end
+			if ent.Type ~= EntityType.ENTITY_FIREPLACE then continue end
+            if ent.Variant ~= 4 then continue end
             ent:Die()
-            ::continue::
         end
 	end
 	CustomShockwaveAPI:AddCallback( ModCallbacks.MC_POST_EFFECT_UPDATE, CustomShockwaveAPI.UpdateCustomRockExplosion, EffectVariant.ROCK_EXPLOSION )

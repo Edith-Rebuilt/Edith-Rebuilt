@@ -12,9 +12,8 @@ local Player = {}
 ---@param type PlayerType
 function Player.ForEachPlayerType(fn, type)
 	for _, player in ipairs(PlayerManager.GetPlayers()) do
-		if player:GetPlayerType() ~= type then goto continue end
+		if player:GetPlayerType() ~= type then continue end
 		fn(player)
-		::continue::
 	end
 end
 
