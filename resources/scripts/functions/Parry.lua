@@ -144,6 +144,19 @@ local function ProjectilePerfectParry(player, projectile, shouldTriggerFireJets)
     end
 end
 
+---¿El parry mata al enemigo? No depende de cuándo aplique el juego el daño:
+---si la vida ya bajó, se mira si murió; si no cambió, se predice con el daño total.
+---@param ent Entity
+---@param hpBefore number
+---@param totalDamage number
+---@return boolean
+local function IsKillingParry(ent, hpBefore, totalDamage)
+    if ent:IsDead() or ent.HitPoints <= 0 then return true end
+    if ent.HitPoints < hpBefore then return false end -- daño ya aplicado y sigue vivo
+
+    return totalDamage >= hpBefore
+end
+
 ---@param player EntityPlayer
 ---@param ent Entity
 ---@param HopParams TEdithHopParryParams
@@ -153,12 +166,15 @@ local function ParryEnemy(player, ent, HopParams, hasBirthright, cinderMultiplie
     local Helpers = mod.Modules.HELPERS
     local playerRef = EntityRef(player)
     local damageFlag = hasBirthright and DamageFlag.DAMAGE_FIRE or 0
+    local hitDamage = HopParams.ParryDamage * cinderMultiplier
+    local numTears = mod.Modules.PLAYER.GetNumTears(player)
+    local hpBefore = ent.HitPoints
 
     sfx:Play(SoundEffect.SOUND_MEATY_DEATHS)
 
-    for _ = 1, mod.Modules.PLAYER.GetNumTears(player) do
+    for _ = 1, numTears do
         ent:TakeDamage(
-            HopParams.ParryDamage * cinderMultiplier,
+            hitDamage,
             damageFlag,
             playerRef,
             0
@@ -169,7 +185,7 @@ local function ParryEnemy(player, ent, HopParams, hasBirthright, cinderMultiplie
         ent:AddBurn(playerRef, 123, 5)
     end
 
-    if ent.HitPoints <= HopParams.ParryDamage then
+    if IsKillingParry(ent, hpBefore, hitDamage * numTears) then
         Isaac.RunCallback(callbacks.PERFECT_PARRY_KILL, player, ent)
         mod.Modules.LAND.AddExtraGore(ent, player)
     end
