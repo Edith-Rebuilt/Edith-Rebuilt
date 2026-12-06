@@ -483,13 +483,6 @@ local function OnParryLand(player, jumpData, params)
 	Land.LandFeedbackManager(player, Land.GetLandSoundTable(true, perfectParry), misc.BurntSaltColor, jumpData, perfectParry)
 end
 
----@param player EntityPlayer
----@param parryType ParryTypes
-local function ParryHopDashChargeBonus(player, parryType)
-	if parryType ~= parryTypes.PERFECT then return end
-	TEdithMod.AddHopDashCharge(player, 25, 0.75)
-end
-
 local HeatAdders = {
 	[parryTypes.IMPRECISE] = 0.1,
 	[parryTypes.PERFECT] = 0.25,
@@ -509,7 +502,7 @@ end
 mod:AddCallback(enums.Callbacks.POST_PARRY_LAND, function(_, player)
 	local parryType = ParryHop.GetParryType(TEdithMod.GetHopParryParams(player))
 
-	ParryHopDashChargeBonus(player, parryType)
+	-- ParryHopDashChargeBonus(player, parryType)
 	OverHeatManager(player, parryType)
 end)
 
