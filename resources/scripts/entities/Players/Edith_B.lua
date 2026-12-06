@@ -350,7 +350,7 @@ local function ManageRedirectionInput(player, pData, isArrowMoving)
 	if pData.PressCount == 5 then
 		player:SetColor(Colors.Redirection, 5, 1000, true, false)
 	elseif pData.PressCount <= 2 then
-		player:SetMinDamageCooldown(20)
+		player:SetMinDamageCooldown(15)
 		player:MultiplyFriction(0.05)
 	end
 end
