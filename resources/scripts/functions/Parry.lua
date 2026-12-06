@@ -411,10 +411,10 @@ end
 ---@param hasBirthcake boolean
 local function ResolveParryCooldown(player, hopParams, isTaintedEdith, perfectParry, hasBirthcake)
     if hopParams.ParryCooldown == nil then
-        local heatAdd = math.ceil(45 * hopParams.ParryHeat ^ 2)
+        local heatAdd = perfectParry ? math.ceil(45 * hopParams.ParryHeat ^ 2) : 0
         hopParams.ParryCooldown = CalcParryCooldown(isTaintedEdith, perfectParry, hasBirthcake) + heatAdd
     end
-
+    
     data(player).MaxParryCooldown = hopParams.ParryCooldown
 end
 
