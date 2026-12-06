@@ -409,13 +409,9 @@ end
 ---@param perfectParry boolean
 ---@param hasBirthcake boolean
 local function ResolveParryCooldown(player, hopParams, isTaintedEdith, perfectParry, hasBirthcake)
-    -- A numeric value supplied by POST_PARRY_LAND takes precedence.
-    -- This intentionally accepts 0 as a valid override.
     if hopParams.ParryCooldown == nil then
-        local heatAdd = math.ceil(30 * hopParams.ParryHeat)
-        hopParams.ParryCooldown =
-            CalcParryCooldown(isTaintedEdith, perfectParry, hasBirthcake)
-            + heatAdd
+        local heatAdd = math.ceil(30 * hopParams.ParryHeat ^ 2)
+        hopParams.ParryCooldown = CalcParryCooldown(isTaintedEdith, perfectParry, hasBirthcake) + heatAdd
     end
 
     data(player).MaxParryCooldown = hopParams.ParryCooldown
