@@ -22,7 +22,7 @@ local function ReplaceHalfSoulHeart(pickup)
     if pickup.SubType ~= HeartSubType.HEART_HALF_SOUL then return end
     if not ModRNG.RandomBoolean(RNG, 0.25) then return end
 
-    local SubTypeSalt = ModRNG.RandomBoolean(RNG, 1/3) and SubTypes.SALT_HEART_2_THIRDS or SubTypes.SALT_HEART_1_THIRD
+    local SubTypeSalt = ModRNG.RandomBoolean(RNG, 1/3) ? SubTypes.SALT_HEART_2_THIRDS : SubTypes.SALT_HEART_1_THIRD
 
     pickup:Morph(5, PickupVariant.PICKUP_HEART, SubTypeSalt, true, true)
 end

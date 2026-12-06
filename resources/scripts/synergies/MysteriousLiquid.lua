@@ -12,8 +12,8 @@ local function SpawnMysteriousLiquidCreep(player, isStomp)
 
     local hasBirthright = (isStomp and Player.IsEdithBirthtight(player))
 
-    creep.SpriteScale = creep.SpriteScale * (hasBirthright and 3 or 2)
-    creep.Timeout = creep.Timeout * (hasBirthright and 8 or 4)
+    creep.SpriteScale = creep.SpriteScale * (hasBirthright ? 3 : 2)
+    creep.Timeout = creep.Timeout * (hasBirthright ? 8 : 4)
 
     creep:Update()
 end

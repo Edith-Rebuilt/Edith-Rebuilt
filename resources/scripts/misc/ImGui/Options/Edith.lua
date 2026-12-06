@@ -139,7 +139,7 @@ local function AddEdithOptions()
 			function(check)
 				EdithData.EnableVestigeMode = check
 
-				local hoodPath = check and misc.VestigeHoodPath or misc.EdithHoodPath
+				local hoodPath = check ? misc.VestigeHoodPath : misc.EdithHoodPath
 
 				for _, player in ipairs(PlayerManager.GetPlayers()) do
 					if not Player.IsEdith(player, false) then continue end

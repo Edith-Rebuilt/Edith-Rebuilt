@@ -84,7 +84,7 @@ end
 ---@return boolean
 function Player.IsEdith(player, tainted)
 	tainted = tainted or false
-	return player:GetPlayerType() == (tainted and players.PLAYER_EDITH_B or players.PLAYER_EDITH)
+	return player:GetPlayerType() == (tainted ? players.PLAYER_EDITH_B : players.PLAYER_EDITH)
 end
 
 local extraEdithTypes = {}
@@ -193,7 +193,7 @@ end
 ---@return number
 function Player.tearsUp(firedelay, val, mult)
     local currentTears = 30 / (firedelay + 1)
-    local newTears = mult and (currentTears * val) or currentTears + val
+    local newTears = mult ? (currentTears * val) : (currentTears + val)
     return math.max((30 / newTears) - 1, -0.75)
 end
 
@@ -272,8 +272,8 @@ function Player.SetChallengeSprite(player, challenge)
 	if challenge == Challenge.CHALLENGE_NULL then return end
 
 	local spritePath = (
-		challenge == challenges.CHALLENGE_GRUDGE and misc.GrudgeSpritePath or
-		challenge == challenges.CHALLENGE_VESTIGE and misc.VestigeSpritePath
+		challenge == challenges.CHALLENGE_GRUDGE ? misc.GrudgeSpritePath :
+		challenge == challenges.CHALLENGE_VESTIGE ? misc.VestigeSpritePath : nil
 	)
 
 	if not spritePath then return end

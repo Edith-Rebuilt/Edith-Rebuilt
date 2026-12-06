@@ -30,8 +30,8 @@ end
 local function TriggerEnemyDamage(player)
     local hasCarBattery = player:HasCollectible(CollectibleType.COLLECTIBLE_CAR_BATTERY)
     local isJudasBirthright = Player.IsJudasWithBirthright(player)
-    local frames = PEPPER_GRINDER.PEPPER_STATUS_DURATION * (hasCarBattery and 2 or 1)
-    local damage = (player.Damage * PEPPER_GRINDER.DAMAGE_MULT) + (player.Damage / PEPPER_GRINDER.DAMAGE_DIV) * isJudasBirthright and 1.5 or 1
+    local frames = PEPPER_GRINDER.PEPPER_STATUS_DURATION * (hasCarBattery ? 2 : 1)
+    local damage = (player.Damage * PEPPER_GRINDER.DAMAGE_MULT) + (player.Damage / PEPPER_GRINDER.DAMAGE_DIV) * isJudasBirthright ? 1.5 : 1
     local playerRef = EntityRef(player)
 
     for _, enemy in ipairs(Isaac.FindInRadius(player.Position, 100, EntityPartition.ENEMY)) do

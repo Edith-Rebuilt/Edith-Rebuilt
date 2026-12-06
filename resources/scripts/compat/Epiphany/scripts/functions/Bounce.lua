@@ -76,9 +76,9 @@ local function RaySweptAABBIntersect(origin, dir, boxMin, boxMax)
 
     local normal
     if txMin > tyMin then
-        normal = Vector(dir.X > 0 and -1 or 1, 0)
+        normal = Vector(dir.X > 0 ? -1 : 1, 0)
     else
-        normal = Vector(0, dir.Y > 0 and -1 or 1)
+        normal = Vector(0, dir.Y > 0 ? -1 : 1)
     end
 
     return tmin, normal
@@ -235,17 +235,17 @@ local function ComputeBounceNormal(prevPos, prevVel, grid, playerSize)
     if not normal then
         local diff = prevPos - center
         if math.abs(diff.X) > math.abs(diff.Y) then
-            normal = Vector(diff.X > 0 and 1 or -1, 0)
+            normal = Vector(diff.X > 0 ? 1 : -1, 0)
         else
-            normal = Vector(0, diff.Y > 0 and 1 or -1)
+            normal = Vector(0, diff.Y > 0 ? 1 : -1)
         end
     end
 
-    if not IsFaceBlocked(grid, normal) then return normal end
+    if not IsFaceBlocked(grid, normal) then return normal, t end
 
     local altNormal = normal.X ~= 0
-        and Vector(0, dir.Y > 0 and -1 or 1)
-        or Vector(dir.X > 0 and -1 or 1, 0)
+        and Vector(0, dir.Y > 0 ? -1 : 1)
+        or Vector(dir.X > 0 ? -1 : 1, 0)
 
     if IsFaceBlocked(grid, altNormal) then return normal, t end
 

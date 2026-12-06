@@ -35,15 +35,15 @@ end
 ---@param isStomp boolean
 ---@return number
 local function GetFireCount(player, isStomp)
-    return (isStomp and Player.IsEdithBirthtight(player)) and 8 or 4
+    return (isStomp and Player.IsEdithBirthtight(player)) ? 8 : 4
 end
 
 ---@param player EntityPlayer
 ---@param hasBothPeppers boolean
 ---@return number
 local function GetFireChance(player, hasBothPeppers)
-    local luckMod = hasBothPeppers and 8 or 12
-    local maxDiv  = hasBothPeppers and 1 or 2
+    local luckMod = hasBothPeppers ? 8 : 12
+    local maxDiv  = hasBothPeppers ? 1 : 2
     return 1 / math.max(luckMod - player.Luck, maxDiv)
 end
 
@@ -53,7 +53,7 @@ end
 ---@param direction Vector
 local function ShootCandleInDirection(player, rng, hasBothPeppers, direction)
     if hasBothPeppers then
-        local candle = ModRNG.RandomBoolean(rng) and PEPPER_CANDLES[1] or PEPPER_CANDLES[2]
+        local candle = ModRNG.RandomBoolean(rng) ? PEPPER_CANDLES[1] : PEPPER_CANDLES[2]
         ShootCandle(player, candle, direction)
     else
         for _, candle in ipairs(PEPPER_CANDLES) do

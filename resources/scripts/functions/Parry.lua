@@ -109,7 +109,7 @@ local function ImpreciseParryManager(player, ent, HopParams, isInsidePerfectCaps
     local Helpers = modules.HELPERS
     local StatusEffect = modules.STATUS_EFFECTS
     local pushMultiplier =
-        StatusEffect.EntHasStatusEffect(ent, status.CINDER) and 1.5 or 1
+        StatusEffect.EntHasStatusEffect(ent, status.CINDER) ? 1.5 : 1
 
     Helpers.TriggerPush(ent, player, 20 * pushMultiplier)
 
@@ -165,7 +165,7 @@ end
 local function ParryEnemy(player, ent, HopParams, hasBirthright, cinderMultiplier)
     local Helpers = mod.Modules.HELPERS
     local playerRef = EntityRef(player)
-    local damageFlag = hasBirthright and DamageFlag.DAMAGE_FIRE or 0
+    local damageFlag = hasBirthright ? DamageFlag.DAMAGE_FIRE : 0
     local hitDamage = HopParams.ParryDamage * cinderMultiplier
     local numTears = mod.Modules.PLAYER.GetNumTears(player)
     local hpBefore = ent.HitPoints
@@ -477,7 +477,7 @@ function Parry.ParryLandManager(player, hopParams, isTaintedEdith)
     TriggerParryKnockback(player,hopParams.ParriedEnemies,hopParams.ParryKnockback)
 
     local iFrames =
-        (perfectParry and 30 or 25)
+        (perfectParry ? 30 : 25)
         + math.ceil(
             (
                 hopParams.HopStaticCharge

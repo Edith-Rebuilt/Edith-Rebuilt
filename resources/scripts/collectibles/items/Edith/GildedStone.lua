@@ -48,7 +48,7 @@ end
 ---@param rng RNG
 ---@return Vector
 local function GetRewardVelocity(reward, rng)
-    return reward.Variant == PickupVariant.PICKUP_COIN and rng:RandomVector():Resized(3) or Vector.Zero
+    return reward.Variant == PickupVariant.PICKUP_COIN ? (rng:RandomVector():Resized(3)) : Vector.Zero
 end
 
 ---@param tear EntityTear

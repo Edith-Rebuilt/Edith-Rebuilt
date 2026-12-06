@@ -10,7 +10,7 @@ local function SpawnGodTear(player, isStomp)
     if not player:HasCollectible(CollectibleType.COLLECTIBLE_GODHEAD) then return end
 
     local hasBirthright = Player.PlayerHasBirthright(player)
-    local scaleBase = (isStomp and hasBirthright and 2) or 1.5
+    local scaleBase = (isStomp and hasBirthright) ? 2 : 1.5
     local godTear = player:FireTear(player.Position, Vector.Zero)
 
     godTear.Scale = scaleBase * player.SpriteScale.X
@@ -19,7 +19,7 @@ local function SpawnGodTear(player, isStomp)
     godTear:Update()
     godTear:AddTearFlags(TearFlags.TEAR_GLOW | TearFlags.TEAR_SPECTRAL | TearFlags.TEAR_PIERCING)
 
-    data(godTear).SynergyGodTear = isStomp and "stomp" or "parry"
+    data(godTear).SynergyGodTear = isStomp ? "stomp" : "parry"
     helpers.ChangeColor(godTear, nil, nil, nil, 0)
 end
 
@@ -38,7 +38,7 @@ mod:AddCallback(ModCallbacks.MC_POST_TEAR_UPDATE, function(_, tear)
 
     if tearData.SynergyGodTear == "stomp" then
         local player = helpers.GetPlayerFromTear(tear) --[[@as EntityPlayer]]
-        count = Player.PlayerHasBirthright(player) and 24 or 12
+        count = Player.PlayerHasBirthright(player) ? 24 : 12
     end
 
     if tear.FrameCount < count then return end

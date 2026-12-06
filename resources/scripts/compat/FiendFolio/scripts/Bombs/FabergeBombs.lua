@@ -26,8 +26,8 @@ return {
 			end
 
 			local rng = player:GetCollectibleRNG(FiendFolio.ITEM.COLLECTIBLE.FABERGE_BOMBS)
-			local minSpawns = bombData.FFIsScatter and 1 or 10
-			local realDecrementation = player:HasGoldenBomb() and goldenDecrementation or 1
+			local minSpawns = bombData.FFIsScatter ? 1 : 10
+			local realDecrementation = player:HasGoldenBomb() ? goldenDecrementation : 1
 			
 			minSpawns = math.max(1, math.ceil(minSpawns * realDecrementation))
 

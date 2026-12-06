@@ -10,7 +10,7 @@ local function ResetUnlocks()
 end
 
 local function isEdithUnlocked(tainted)
-	local ach = tainted and achievements.ACHIEVEMENT_TAINTED_EDITH or achievements.ACHIEVEMENT_EDITH
+	local ach = tainted ? achievements.ACHIEVEMENT_TAINTED_EDITH : achievements.ACHIEVEMENT_EDITH
 	return pgd:Unlocked(ach)
 end
 

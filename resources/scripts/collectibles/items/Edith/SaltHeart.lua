@@ -19,7 +19,7 @@ local function SpawnSaltTears(entity, player)
         local tears = player:FireTear(entity.Position, RandomVector() * (player.ShotSpeed * 10), false, false, false, player, 1)
 
         tears.CollisionDamage = tears.CollisionDamage / 2
-		Helpers.ForceSaltTear(tears, false)
+		Helpers.ForceSaltTear(tears)
 		tears:AddTearFlags(TearFlags.TEAR_PIERCING)
     end
 end

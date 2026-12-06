@@ -199,8 +199,7 @@ local function SetFlingFaceDirection(player, flingParams)
     if Player.IsPlayerShooting(player) then return end
 
     local target = TRTarget.GetTREdithTarget(player)
-    local faceDir = target and TRTarget.GetEdithTargetDirection(player)
-        or flingParams.IsFlinging and flingParams.FlingDirection
+    local faceDir = target ? TRTarget.GetEdithTargetDirection(player) : flingParams.IsFlinging and flingParams.FlingDirection
 
     if not faceDir then return end
 	player:SetHeadDirection(VecDir.VectorToDirection(faceDir), 1, true)
@@ -236,8 +235,8 @@ local function EmberParticles(player, flingCharge, pData)
     local rng = player:GetDropRNG()
     local IsFlinging = params(player).IsFlinging
 
-	embers.ParticleRate = IsFlinging and 80 or 10
-	embers.StartSpeed = IsFlinging and (3 + rng:RandomInt(1, 2)) or 1
+	embers.ParticleRate = IsFlinging ? 80 : 10
+	embers.StartSpeed = IsFlinging ? (3 + rng:RandomInt(1, 2)) : 1
 	embers.Position = player.Position - Vector(0, 10) + (RandomVector() * 12)
 	embers.DirectionSpread = 30
 	embers.StartColor = KColor(1, 0.9, 0, 1)
@@ -275,7 +274,7 @@ local function GetFlingLandParams()
         SoundPick = config.HopSound,
         Volume = 1,
         ScreenShakeIntensity = 3,
-        GibAmount = config.DisableSaltGibs and 0 or 2,
+        GibAmount = config.DisableSaltGibs ? 0 : 2,
         GibSpeed = 2,
     }
 end
@@ -439,6 +438,7 @@ local function StrikeEnemy(player, flingParams, ent)
     flingParams.StruckEntities[entHash] = true
 
     local hpBefore = ent.HitPoints
+
     Isaac.RunCallback(edithCallbacks.STRIKE_HIT_ENEMY, player, ent, flingParams)
 
     Land.LandDamage(ent, player, flingParams.StrikeDamage, flingParams.StrikeKnockback)

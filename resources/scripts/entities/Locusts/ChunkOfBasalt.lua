@@ -18,7 +18,7 @@ mod:AddCallback(ModCallbacks.MC_ENTITY_TAKE_DMG, function (_, entity, amount, fl
     if not Helpers.IsModItemLocust(ent, items.COLLECTIBLE_CHUNK_OF_BASALT) then return end
 
     local rng = ent:GetDropRNG()
-    local damage = ModRNG.RandomBoolean(rng, 0.8) and amount or 0
+    local damage = ModRNG.RandomBoolean(rng, 0.8) ? amount : 0
     local player = ent:ToFamiliar().Player
 
     if damage > 0 and ModRNG.RandomBoolean(rng) then

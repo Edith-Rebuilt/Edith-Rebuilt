@@ -61,7 +61,7 @@ local function HandleSpiceCycle(player, slot)
     if not Input.IsActionTriggered(ButtonAction.ACTION_DROP, player.ControllerIndex) then return end
 
     local current = player:GetActiveItemDesc(slot).VarData
-    local next = current >= SPICES.COUNT and SPICES.FIRST or current + 1
+    local next = current >= SPICES.COUNT ? SPICES.FIRST : current + 1
     player:SetActiveVarData(next, slot)
 
     local spice = StsEffects.GetSpiceEffect(next)
@@ -73,9 +73,7 @@ end
 ---@param RNG RNG
 local function SpawnSpiceCloud(player, spice, RNG)
     local randCol = spice.Color
-    local newColor = spice.ID == "Salted"
-        and randCol
-        or  Color(randCol.RO, randCol.GO, randCol.BO)
+    local newColor = spice.ID == "Salted" ? randCol : Color(randCol.RO, randCol.GO, randCol.BO)
 
     local puff = StsEffects.SpawnSpicePuff(player, RNG)
     puff.SpriteScale = Vector(

@@ -35,15 +35,26 @@ local Colors = {
 	CoolingComplete = Color(1, 1, 1, 1, 0.1, 0.2, 0.25),
 }
 
+local PARRY_KILL_CHECK_DELAY = 3 -- frames de margen antes de comprobar si el enemigo marcado sigue vivo
+
 ---@param ent Entity
 mod:AddCallback(enums.Callbacks.PERFECT_PARRY_KILL, function(_, _, ent)
-	data(ent).KilledByParry = true
+	data(ent).KilledByParry = game:GetFrameCount() -- frame del parry
 end)
 
 mod:AddCallback(ModCallbacks.MC_PRE_NPC_UPDATE, function(_, npc)
+	local npcData = data(npc)
+	local parryFrame = npcData.KilledByParry
+	if not parryFrame then return end
+
+	-- Si pasado un margen sigue vivo, el parry no lo mató: se quita la marca
+	if game:GetFrameCount() > parryFrame + PARRY_KILL_CHECK_DELAY and not npc:IsDead() and npc.HitPoints > 0 then
+		npcData.KilledByParry = nil
+		return
+	end
+
 	if npc:IsBoss() then return end
 	if not effects.EntHasStatusEffect(npc, "Cinder") then return end
-	if not data(npc).KilledByParry then return end
 
 	return true
 end)
@@ -86,9 +97,8 @@ local function TEdithCooling(player, HopParams, heat)
 	if player.FrameCount % 6 ~= 0 then return end
 	if heat <= 0 then return end
 
-	local mult = Player.HasBirthcake(player) and 1.5 or 1
-
-	local decreaser = (HopParams.IsHoping and 0.02 or 0.01) * mult
+	local mult = Player.HasBirthcake(player) ? 1.5 : 1
+	local decreaser = (HopParams.IsHoping ? 0.02 : 0.01) * mult
 
 	if heat <= decreaser then
 		sfx:Play(SoundEffect.SOUND_STEAM_HALFSEC, 0.25, 2, false, 0.5)
@@ -491,7 +501,7 @@ local function OverHeatManager(player, parryType)
 	local adder = Helpers.When(parryType, HeatAdders)
 	if not adder then return end
 
-	local mult = Player.HasBirthcake(player) and 0.75 or 1
+	local mult = Player.HasBirthcake(player) ? 0.75 : 1
 
 	TEdithMod.AddParryHeat(player, adder * mult)
 end
@@ -542,7 +552,7 @@ end
 local function GetMainChargeOffset(player, playerData)
 	local isBRChargeBarAnimFinished = Player.PlayerHasBirthright(player) and not playerData.BRChargeBar:IsFinished("Disappear")
 
-	return isBRChargeBarAnimFinished and misc.ChargeBarleftVector or misc.ChargeBarcenterVector
+	return isBRChargeBarAnimFinished ? misc.ChargeBarleftVector : misc.ChargeBarcenterVector
 end
 
 local function RenderChargeBars(playerData, playerpos, offset, dashCharge, dashBRCharge)

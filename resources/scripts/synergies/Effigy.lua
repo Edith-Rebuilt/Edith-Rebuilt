@@ -14,7 +14,7 @@ local function EffigyIncreasedDamage(player, params, isStomp)
     if not Player.IsAnyEdith(player) then return end
     if not player:GetEffects():HasNullEffect(NullItemID.EFFIGY) then return end
 
-    local reduceCharges = (isStomp and Player.IsEdithBirthtight(player)) and 2 or 4
+    local reduceCharges = (isStomp and Player.IsEdithBirthtight(player)) ? 2 : 4
     local damage = StompUtils.GetDamage(params)
 
     StompUtils.SetDamage(params, damage * 2.5)

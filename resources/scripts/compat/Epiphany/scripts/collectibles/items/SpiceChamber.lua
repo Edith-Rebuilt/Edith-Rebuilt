@@ -71,7 +71,7 @@ end
 ---@param slot ActiveSlot
 local function CycleSpice(player, slot)
     local current = player:GetActiveItemDesc(slot).VarData
-    local nextSpice = current >= SPICE_COUNT and 1 or current + 1
+    local nextSpice = current >= SPICE_COUNT ? 1 : current + 1
 
     player:SetActiveVarData(nextSpice, slot)
 end
@@ -103,7 +103,7 @@ end
 ---@return Color
 local function GetSpiceHudColor(spice)
     local color = spice.Color --[[@as Color]]
-    local tint = spice.ID == "Pepper" and color:GetTint() or color:GetOffset()
+    local tint = spice.ID == "Pepper" ? (color:GetTint()) : (color:GetOffset())
 
     return Color(tint.R, tint.G, tint.B)
 end

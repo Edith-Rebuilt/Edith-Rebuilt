@@ -31,8 +31,8 @@ local SALT_SHAKER = {
 ---@param player EntityPlayer
 ---@return {SaltType: SaltTypes, Color: Color}
 local function GetSaltShakerParams(player)
-    local spawnType = Player.IsJudasWithBirthright(player) and saltTypes.SALT_SHAKER_JUDAS or saltTypes.SALT_SHAKER
-    local color = spawnType == saltTypes.SALT_SHAKER_JUDAS and SALT_SHAKER.JUDAS_SALT_COLOR or nil
+    local spawnType = Player.IsJudasWithBirthright(player) ? saltTypes.SALT_SHAKER_JUDAS : saltTypes.SALT_SHAKER
+    local color = spawnType == saltTypes.SALT_SHAKER_JUDAS ? SALT_SHAKER.JUDAS_SALT_COLOR : nil
     return {SaltType = spawnType, Color = color}
 end
 
@@ -59,7 +59,7 @@ end
 ---@param color Color?
 ---@param hasCarBattery boolean
 local function SpawnSaltCircle(player, spawnType, color, hasCarBattery)
-    local duration = hasCarBattery and SALT_SHAKER.CREEP_DURATION_CARBATTERY or SALT_SHAKER.CREEP_DURATION_BASE
+    local duration = hasCarBattery ? SALT_SHAKER.CREEP_DURATION_CARBATTERY : SALT_SHAKER.CREEP_DURATION_BASE
     for i = 1, SaltQuantity do
         local salt = SpawnSaltShakerCreep(player, player.Position + misc.SaltShakerDist:Rotated(degree * i), duration, spawnType, color)
         data(salt).Shaker = true

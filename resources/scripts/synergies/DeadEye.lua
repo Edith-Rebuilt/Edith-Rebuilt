@@ -8,7 +8,7 @@ local callbacks = enums.Callbacks
 local function AddDeadEyeCharge(player, isStomp)
     if not player:HasCollectible(CollectibleType.COLLECTIBLE_DEAD_EYE) then return end
 
-    local charges = (isStomp and Player.IsEdithBirthtight(player)) and 2 or 1
+    local charges = (isStomp and Player.IsEdithBirthtight(player)) ? 2 : 1
 
     for _ = 1, charges do
         player:AddDeadEyeCharge()

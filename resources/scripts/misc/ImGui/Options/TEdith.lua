@@ -176,7 +176,7 @@ local function AddTaintedEdithOptions()
 			function(check)
 				TEdithData.EnableGrudgeMode = check
 
-				local hoodPath = check and misc.GrudgeHoodPath or misc.TEdithHoodPath
+				local hoodPath = check ? misc.GrudgeHoodPath : misc.TEdithHoodPath
 
 				for _, player in ipairs(PlayerManager.GetPlayers()) do
 					if not Player.IsEdith(player, true) then continue end

@@ -17,7 +17,7 @@ local function ShootFireRockTears(player, rng)
 		end,
 	}
 
-    local judasBirthrightAdd = Player.IsJudasWithBirthright(player) and 4 or 0
+    local judasBirthrightAdd = Player.IsJudasWithBirthright(player) ? 4 : 0
 
 	Helpers.ShootArchedTear(player, rng, 8 + judasBirthrightAdd, 12 + judasBirthrightAdd, FireRock)
 end

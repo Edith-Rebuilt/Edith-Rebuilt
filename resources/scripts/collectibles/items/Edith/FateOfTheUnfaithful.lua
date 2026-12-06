@@ -22,8 +22,8 @@ local function TriggerDamage(player)
     local playerPos = player.Position
     local playerRef = EntityRef(player)
     local playerDamage = player.Damage * FOTU.PLAYER_DAMAGE_MULT
-    local fireDamage = FOTU.FIRE_DAMAGE * (hasCarBattery and 2 or 1)
-    local judasMult = Player.IsJudasWithBirthright(player) and 1.25 or 1
+    local fireDamage = FOTU.FIRE_DAMAGE * (hasCarBattery ? 2 : 1)
+    local judasMult = Player.IsJudasWithBirthright(player) ? 1.25 : 1
 
     for _, ent in ipairs(Helpers.GetEnemies()) do
         local enemyDist = playerPos:Distance(ent.Position)

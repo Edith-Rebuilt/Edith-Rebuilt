@@ -11,9 +11,9 @@ local function FireTechLaser(player, ent, isStomp)
 	if not player:HasCollectible(CollectibleType.COLLECTIBLE_TECHNOLOGY) then return end
 	if not Helpers.IsEnemy(ent) then return end
 
-	local hasBirthright = Player.IsEdithBirthtight(player)
-	local damageMult = (isStomp and hasBirthright) and 1.25 or 1
-	local distDiv = (isStomp and hasBirthright) and 4 or 5
+	local IsEdithBirthtight = isStomp and Player.IsEdithBirthtight(player)
+	local damageMult = IsEdithBirthtight ? 1.25 : 1
+	local distDiv = IsEdithBirthtight ? 4 : 5
 	local playerPos = player.Position
 	local entPos = ent.Position
 	local dir = (entPos - playerPos):Normalized()

@@ -14,7 +14,7 @@ local function SpawnLudoTear(player)
     if playerData.LudoTear then return end
     local tear = Isaac.Spawn(EntityType.ENTITY_TEAR, 0, 0, player.Position, Vector.Zero, player):ToTear() ---@cast tear EntityTear
 
-    helpers.ForceSaltTear(tear, Player.IsEdith(player, true))
+    helpers.ForceSaltTear(tear)
     tear:AddTearFlags(player.TearFlags | TearFlags.TEAR_BOUNCE)
     data(tear).FakeLudo = true
     playerData.LudoTear = tear
@@ -76,12 +76,11 @@ local function InitLudoPush(player, ents, knockback)
     for _, ent in ipairs(ents) do
         local tear = ent:ToTear()
 
-        if not tear then goto continue end
-        if not data(tear).FakeLudo then goto continue end
+        if not tear then continue end
+        if not data(tear).FakeLudo then continue end
 
         data(tear).HitByStomp = true
         helpers.TriggerPush(tear, player, 10 + knockback)
-        ::continue::
     end
 end
 

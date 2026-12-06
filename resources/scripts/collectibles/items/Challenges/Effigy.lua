@@ -45,7 +45,7 @@ end, items.COLLECTIBLE_EFFIGY)
 ---@return integer
 local function GetEffigyState(player)
     local slot = Helpers.GetEffigySlot(player)
-    return slot == -1 and EFFIGY.STATE.NORMAL or player:GetActiveItemDesc(slot).VarData
+    return slot == -1 ? EFFIGY.STATE.NORMAL : player:GetActiveItemDesc(slot).VarData
 end
 
 
@@ -78,7 +78,7 @@ end
 ---@param slot ActiveSlot
 ---@return integer
 local function ChangeEffigyState(player, varData, slot)
-    local newState = varData == EFFIGY.STATE.NORMAL and EFFIGY.STATE.STATUE or EFFIGY.STATE.NORMAL
+    local newState = varData == EFFIGY.STATE.NORMAL ? EFFIGY.STATE.STATUE : EFFIGY.STATE.NORMAL
     player:SetActiveVarData(newState, slot)
     UpdateShotCapacity(player, varData)
     EffigyCostumeManager(player, varData)
@@ -172,7 +172,7 @@ local function TriggerJudasBirthrightEffect(player, quantity, distance, isBigJum
     if not Player.IsJudasWithBirthright(player) then return end
     for i = 1, quantity do
         local jet = Isaac.Spawn(EntityType.ENTITY_EFFECT, EffectVariant.FIRE_JET, 0, player.Position + Vector(0, distance):Rotated(360 * i/quantity), Vector.Zero, player)
-        jet.CollisionDamage = player.Damage * (isBigJump and 2 or 1)
+        jet.CollisionDamage = player.Damage * (isBigJump ? 2 : 1)
     end
 end
 

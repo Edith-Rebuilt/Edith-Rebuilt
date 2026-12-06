@@ -20,9 +20,9 @@ function Jump.IsJumping(entity)
 end
 
 ---@param entity Entity
----@return integer
 function Jump.GetJumpFrame(entity)
-    return Jump.IsJumping(entity) and JumpLib.Internal:GetData(entity).UpdateFrame or 0
+	if not Jump.IsJumping(entity) then return 0 end
+    return JumpLib.Internal:GetData(entity).UpdateFrame 
 end
 
 ---@param entity Entity
@@ -51,15 +51,15 @@ end)
 ---@param hasWater boolean
 ---@param isChap4 boolean
 local function SpawnJumpDustCloud(player, hasWater, isChap4)
-	local effectConfig = hasWater and {
+	local effectConfig = hasWater ? {
 		variant = EffectVariant.BIG_SPLASH,
 		subType = 1,
 		speed = 1.3,
-	} or isChap4 and {
+	} : isChap4 ? {
 		variant = EffectVariant.POOF02,
 		subType = 66,
 		speed = 2,
-	} or {
+	} : {
 		variant = EffectVariant.POOF01,
 		subType = 1,
 		speed = 2,
@@ -129,10 +129,10 @@ function Jump.InitEdithJump(player, jumpTag, vestige)
 	jumpTag = jumpTag or jumpTags.EdithJump
 
 	local canFly = player.CanFly
-	local soundEffect = canFly and SoundEffect.SOUND_ANGEL_WING or SoundEffect.SOUND_SHELLGAME
+	local soundEffect = canFly ? SoundEffect.SOUND_ANGEL_WING : SoundEffect.SOUND_SHELLGAME
 	local vestigeSpeed = 5 + (player.MoveSpeed - 1)
-	local jumpHeight = vestige and 40 or (canFly and 20 or 15)
-	local jumpSpeed = vestige and vestigeSpeed or (canFly and 1.5 or 2)
+	local jumpHeight = vestige ? 40 : (canFly ? 20 : 15)
+	local jumpSpeed = vestige ? vestigeSpeed : (canFly ? 1.5 : 2)
 
 	sfx:Play(soundEffect)
 	SpawnJumpDustCloud(player, room:HasWater(), mod.Modules.HELPERS.IsChap4())

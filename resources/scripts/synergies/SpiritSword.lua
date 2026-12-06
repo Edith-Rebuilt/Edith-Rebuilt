@@ -9,7 +9,7 @@ local function knifeManager(player, isStomp)
 	local knife = player:FireKnife(player, 90, true, 0, KnifeVariant.SPIRIT_SWORD)
 	local knifeData = data(knife)
 	local knifeSprite = knife:GetSprite()
-	local damageMult = (isStomp and Player.IsEdithBirthtight(player)) and 0.75 or 0.5
+	local damageMult = (isStomp and Player.IsEdithBirthtight(player)) ? 0.75 : 0.5
 	local baseDamage = (player.Damage * 8) + 10
 
 	knife.SpriteScale = knife.SpriteScale * 1.7

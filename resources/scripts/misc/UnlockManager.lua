@@ -149,8 +149,8 @@ end
 ---@return {Difficulty: Difficulty, Unlock: Achievement}?
 local function GetUnlockTable(mark, player)
     local tableRef = (
-        player == players.PLAYER_EDITH and UnlockTable.Edith or
-        player == players.PLAYER_EDITH_B and UnlockTable.TEdith
+        player == players.PLAYER_EDITH ? UnlockTable.Edith : 
+        player == players.PLAYER_EDITH ? UnlockTable.TEdith : nil
     )
 
     if not tableRef then return end

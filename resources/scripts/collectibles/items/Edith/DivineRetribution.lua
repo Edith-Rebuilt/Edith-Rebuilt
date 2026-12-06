@@ -12,7 +12,6 @@ local sfx = utils.SFX
 
 local DR = {
     DAMAGE_BASE = 40,
-    DAMAGE_JUDAS_MULT = 1.5,
     SHAKE_INTENSITY = 12
 }
 
@@ -26,16 +25,17 @@ end
 ---@param isJudasWithBirthright boolean
 ---@return number
 local function GetRetributionDamage(hasCarBattery, isJudasWithBirthright)
-    local base = hasCarBattery and DR.DAMAGE_BASE * 2 or DR.DAMAGE_BASE
-    return base * (isJudasWithBirthright and DR.DAMAGE_JUDAS_MULT or 1)
+    local mult = hasCarBattery ? 2 : 1
+    local JudasBRMult = isJudasWithBirthright ? 1.5 : 1
+    return 40 * JudasBRMult * mult
 end
 
 ---@param player EntityPlayer
 ---@param hasCarBattery boolean
 ---@param isJudasWithBirthright boolean
 local function HealPlayer(player, hasCarBattery, isJudasWithBirthright)
-    local heartsToAdd = hasCarBattery and 4 or 2
-    local healFunc = isJudasWithBirthright and player.AddBlackHearts or player.AddSoulHearts
+    local heartsToAdd = hasCarBattery ? 4 : 2
+    local healFunc = isJudasWithBirthright ? player.AddBlackHearts : player.AddSoulHearts
     healFunc(player, heartsToAdd)
 end
 
@@ -50,7 +50,7 @@ local function TriggerGoodOutcome(player, isJudasWithBirthright)
 
     HealPlayer(player, hasCarBattery, isJudasWithBirthright)
 
-    sfx:Play(isJudasWithBirthright and SoundEffect.SOUND_UNHOLY or SoundEffect.SOUND_SUPERHOLY)
+    sfx:Play(isJudasWithBirthright ? SoundEffect.SOUND_UNHOLY : SoundEffect.SOUND_SUPERHOLY)
 
     local damage = GetRetributionDamage(hasCarBattery, isJudasWithBirthright)
     for _, enemy in pairs(roomEnemies) do

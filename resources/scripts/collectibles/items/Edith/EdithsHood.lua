@@ -56,7 +56,7 @@ local function ManageFinishedCooldown(player, playerData)
 
     local EdithSave = helpers.GetConfigData("EdithData") --[[@as EdithData]]
     local soundTab = tables.CooldownSounds[EdithSave.JumpCooldownSound or 1]
-    local pitch = soundTab.Pitch == 1.2 and (soundTab.Pitch * RNGMod.RandomFloat(player:GetDropRNG(), 1, 1.1)) or soundTab.Pitch
+    local pitch = soundTab.Pitch == 1.2 ? (soundTab.Pitch * RNGMod.RandomFloat(player:GetDropRNG(), 1, 1.1)) : soundTab.Pitch
 
     sfx:Play(soundTab.SoundID, 2, 0, false, pitch)
     Player.SetColorCooldown(player, 0.6, 5)

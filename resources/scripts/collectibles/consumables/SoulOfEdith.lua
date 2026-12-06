@@ -47,7 +47,7 @@ mod:AddCallback(JumpLib.Callbacks.ENTITY_LAND, function (_, player, jumpData)
 	local stompParams = EdithMod.GetJumpStompParams(player)
 	local hasRunicTablet = RunicTablet and player:HasCollectible(RunicTablet.Collectible.RunicTablet.ID)
 
-	local runicMult = hasRunicTablet and 1.5 or 1
+	local runicMult = hasRunicTablet ? 1.5 : 1
 
 	stompParams.Damage = ((damageBase + player.Damage) / 1.5) * runicMult
 	stompParams.Radius = 50 * runicMult

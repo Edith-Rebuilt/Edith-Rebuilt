@@ -73,7 +73,7 @@ local function drawLine(from, to, color, isObscure)
 	local sectionCount = math.floor(diffVector:Length() / 16) - 1
 	local direction = Vector.FromAngle(angle)
 
-	targetSprite:SetFrame("Line", isObscure and 1 or 0)
+	targetSprite:SetFrame("Line", isObscure ? 1 : 0)
 	targetSprite.Color = color
 	targetSprite.Rotation = angle
 
@@ -92,9 +92,9 @@ local function UpdateTargetAnimation(effect, player, params)
 	local isVestige = Helpers.IsVestigeChallenge()
 
 	if isVestige then
-		anim = isActive and Jump.IsJumping(player) and "Blink" or "Idle"
+		anim = isActive and Jump.IsJumping(player) ? "Blink" : "Idle"
 	else
-		anim = isActive and "Blink" or "Idle"
+		anim = isActive ? "Blink" : "Idle"
 	end
 
 	effect:GetSprite():Play(anim)
@@ -237,8 +237,8 @@ local function ApplyEffectColor(effect, saveData, effectData)
 	)
 
 	local isDesign1 = saveData.TargetDesign.Idx == 1
-	local activeColor = saveData.RGBMode and RGBColors.Target or effect.Color
-	local newColor = (not isTDOV and isDesign1) and activeColor or Color.Default
+	local activeColor = saveData.RGBMode ? RGBColors.Target : effect.Color
+	local newColor = (not isTDOV and isDesign1) ? activeColor : Color.Default
 	effect:SetColor(newColor, -1, 100, false, false)
 end
 
@@ -288,12 +288,12 @@ local renderers = {
 local function GetTargetDesignSuffix()
 	local design = Helpers.GetConfigData(ConfigData.EDITH).TargetDesign.Design
 	local isColor = design == "Choose Color" or design == ""
-	return isColor and "" or ("_" .. design)
+	return isColor ? "" : ("_" .. design)
 end
 
 local function GetArrowDesignSuffix()
 	local MenuSprite = Helpers.GetConfigData(ConfigData.TEDITH).ArrowDesign
-	return Helpers.IsGrudgeChallenge() and "_grudge" or tables.ArrowSuffix[MenuSprite]
+	return Helpers.IsGrudgeChallenge() ? "_grudge" : tables.ArrowSuffix[MenuSprite]
 end
 
 mod.RegisterPointer(Vars.EFFECT_EDITH_TARGET, {

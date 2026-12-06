@@ -122,7 +122,7 @@ local function UpdateProgressBar()
 	local bars = Menu.ProgressBar
 	local totaledithUnlocks = GetEdithUnlockedAchs() / 15
 	local totaltedithUnlocks = GetTEdithUnlockedAchs() / 7
-	local totalgeneralUnlocks = (GetEdithUnlockedAchs() + GetTEdithUnlockedAchs() + (isEdithUnlocked(true) and 1 or 0)) / 23
+	local totalgeneralUnlocks = (GetEdithUnlockedAchs() + GetTEdithUnlockedAchs() + (isEdithUnlocked(true) ? 1 : 0)) / 23
 
 	ImGui.UpdateData(bars.Edith, ImGuiData.Value, totaledithUnlocks)
 	ImGui.UpdateData(bars.TEdith, ImGuiData.Value, totaltedithUnlocks)

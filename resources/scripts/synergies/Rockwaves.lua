@@ -24,13 +24,13 @@ local function StompRockwaves(player)
     if not player:HasCollectible(CollectibleType.COLLECTIBLE_TERRA) then return end
 
     local hasBirthright = Player.IsEdithBirthtight(player)
-    local totalRings = hasBirthright and 2 or 1
-    local damageMult = hasBirthright and 1.5 or 1.25
+    local totalRings = hasBirthright ? 2 : 1
+    local damageMult = hasBirthright ? 1.5 : 1.25
     local shockwaveDamage = (player.Damage * damageMult) / 2
 
     for ring = 1, totalRings do
-        local totalRocks = ring == 1 and 6 or 12
-        local dist       = ring == 1 and 40 or 70
+        local totalRocks = ring == 1 ? 6 : 12
+        local dist       = ring == 1 ? 40 : 70
         for rocks = 1, totalRocks do
             CustomShockwaveAPI:SpawnCustomCrackwave(
                 player.Position,

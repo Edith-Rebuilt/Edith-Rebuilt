@@ -85,11 +85,11 @@ end
 ---@return number
 function TEdith.GetHopDashCharge(player, Static, checkBirthright)
 	local hopParams = TEdith.GetHopParryParams(player)
-	local charge = Static and hopParams.HopStaticCharge or hopParams.HopMoveCharge
-	local chargeBR = Static and hopParams.HopStaticBRCharge or hopParams.HopMoveBRCharge
+	local charge = Static ? hopParams.HopStaticCharge : hopParams.HopMoveCharge
+	local chargeBR = Static ? hopParams.HopStaticBRCharge : hopParams.HopMoveBRCharge
 
 	if not charge then return 0 end
-	return charge + (checkBirthright and chargeBR or 0)
+	return charge + (checkBirthright ? chargeBR : 0)
 end
 
 local parryReadyColor = Color(1, 1, 1, 1, 0.5)
@@ -141,7 +141,7 @@ local function ArrowVelocityManager(player, arrow, arrowVel, hopParams)
     local posDifLength = posDif:Length()
 	local pData = data(player)
 	local FirstRedirectFrames = pData.IsRedirectioningMove and pData.PressCount <= 9
-	local mult = FirstRedirectFrames and 1.5 or 1
+	local mult = FirstRedirectFrames ? 1.5 : 1
 
 	local maxDist = 2.5 * mult
     local targetVel = arrowVel:Resized(10 * mult)
@@ -268,7 +268,7 @@ function TEdith.HopDashMovementManager(player, hopParams)
 	local isJumping = modules.JUMP.IsJumping(player)
 	local isGrudge = modules.HELPERS.IsGrudgeChallenge()
 	local chargeMult = (charge / 100)
-	local speedBase = isGrudge and 9 or 8.5
+	local speedBase = isGrudge ? 9 : 8.5
 
 	ManageEdithHop(player, hopParams, isHopVecZero, isJumping, isGrudge)
 	ManageEdithDash(player, HopVec, chargeMult, speedBase)
@@ -362,7 +362,7 @@ function TEdith.GetParryType(hopParams)
 	local perfectCount = #hopParams.ParriedEnemies
 
 	if impreciseCount > 0 then
-		return perfectCount > 0 and parryTypes.PERFECT or parryTypes.IMPRECISE
+		return perfectCount > 0 ? parryTypes.PERFECT : parryTypes.IMPRECISE
 	end
 
 	return parryTypes.FAILED

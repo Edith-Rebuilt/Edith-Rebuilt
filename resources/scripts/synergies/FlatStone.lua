@@ -59,7 +59,7 @@ mod:AddCallback(JumpLib.Callbacks.ENTITY_LAND, function(_, ent, data, pitfall)
     if not Player.IsEdith(player, false) then return end
 
     local params = EdithMod.GetJumpStompParams(player)
-    local mult = Player.PlayerHasBirthright(player) and 0.9 or 0.75
+    local mult = (Player.IsEdith(player, false) and Player.PlayerHasBirthright(player)) ? 0.9 : 0.75
 
     params.Damage = params.Damage * mult
     Land.LandFeedbackManager(player, Land.GetLandSoundTable(false, false), player.Color, data)

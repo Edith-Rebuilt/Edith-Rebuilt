@@ -280,7 +280,7 @@ function Edith.BombFall(player, jumpData, jumpParams)
 	end
 
 	local canFly = player.CanFly
-	local speedBase = canFly and 20 or 10
+	local speedBase = canFly ? 20 : 10
 
 	if canFly and modules.JUMP.GetFallFrame(player) == 0 then
 		sfx:Play(SoundEffect.SOUND_SHELLGAME)
@@ -309,10 +309,7 @@ function Edith.ExplosionRecoil(player, jumpParams, bomb)
 		Flags = newFlags,
 	})
 
-	local velTarget = (
-		bomb and (player.Position - bomb.Position) or
-		-player.Velocity
-	):Resized(15)
+	local velTarget = (bomb ? (player.Position - bomb.Position) : -player.Velocity):Resized(15)
 
 	player.Velocity = velTarget
 	jumpParams.RocketLaunch = true
@@ -371,7 +368,7 @@ end)
 ---@param target EntityEffect
 ---@return number
 local function GetMovementFriction(target)
-    return target:GetSprite():IsPlaying("Blink") and 0.5 or 0.775
+    return target:GetSprite():IsPlaying("Blink") ? 0.5 : 0.775
 end
 
 ---@param player EntityPlayer
@@ -399,11 +396,11 @@ end
 ---@param player EntityPlayer
 ---@param jumpParams EdithJumpStompParams
 function Edith.StompRadiusManager(player, jumpParams)
-    local flightMult = player.CanFly and 1.25 or 1
+    local flightMult = player.CanFly ? 1.25 : 1
     local range = mod.Modules.PLAYER.GetPlayerRange(player)
 	local rangeMult = range / 9
     local factor = rangeMult - (1 - (rangeMult))
-    local RocketLaunchMult = jumpParams.RocketLaunch and 1.2 or 1
+    local RocketLaunchMult = jumpParams.RocketLaunch ? 1.2 : 1
 
     jumpParams.Radius = (((32 + factor) * flightMult) * RocketLaunchMult) * player.SpriteScale.X
 end
@@ -418,7 +415,7 @@ local VESTIGE_FLAT = 40
 ---@param mult number
 ---@return number
 local function CollectibleMult(player, collectible, mult)
-    return player:HasCollectible(collectible) and mult or 1
+    return player:HasCollectible(collectible) ? mult : 1 
 end
 
 ---@param chapter number
@@ -449,13 +446,13 @@ local function GetStompMultipliers(player, jumpParams)
     local Math = modules.MATHS
     return {
         MultiShot = Math.Round(Math.exp(PlayerMod.GetNumTears(player), 1, 0.5), 2),
-        Birthright = PlayerMod.PlayerHasBirthright(player) and 1.25 or 1,
+        Birthright = PlayerMod.PlayerHasBirthright(player) ? 1.25 : 1,
         BloodClot = CollectibleMult(player, CollectibleType.COLLECTIBLE_BLOOD_CLOT, 1.1),
-        Flight = player.CanFly and 1.35 or 1,
-        RocketLaunch = jumpParams.RocketLaunch and 1.25 or 1,
-        TanukiStatue = PlayerMod.HasTanukiStatueEffect(player) and 1.5 or 1,
+        Flight = player.CanFly ? 1.35 : 1,
+        RocketLaunch = jumpParams.RocketLaunch ? 1.25 : 1,
+        TanukiStatue = PlayerMod.HasTanukiStatueEffect(player) ? 1.5 : 1,
         Terra = GetTerraMult(player),
-		CritStomp = jumpParams.IsCriticalStomp and 1.5 or 1
+		CritStomp = jumpParams.IsCriticalStomp ? 1.5 : 1
 	}
 end
 
@@ -477,7 +474,7 @@ local function ComputeRawDamage(player, params)
         mults.TanukiStatue *
         mults.Terra *
 		mults.CritStomp
-    ) + (params.CoalBonus or 0) + (params.BombStomp and 100 or 0)
+    ) + (params.CoalBonus or 0) + (params.BombStomp ? 100 : 0)
 end
 
 ---@param player EntityPlayer
@@ -504,8 +501,8 @@ end
 ---@param player EntityPlayer
 ---@param jumpParams EdithJumpStompParams
 function Edith.StompKnockbackManager(player, jumpParams)
-    local flightMult = player.CanFly and 1.15 or 1
-	local criticalStompMult = jumpParams.IsCriticalStomp and 1.15 or 1
+    local flightMult = player.CanFly ? 1.15 : 1
+	local criticalStompMult = jumpParams.IsCriticalStomp ? 1.15 : 1
 	jumpParams.Knockback = math.min(50, (7 ^ 1.2) * flightMult * criticalStompMult) * player.ShotSpeed
 end
 
@@ -562,7 +559,7 @@ function Edith.JumpMovement(player, isVestige, jumpParams, jumpData)
     local TargetArrow = mod.Modules.TARGET_ARROW
 	local targetDirection = TargetArrow.GetEdithTargetDirection(player, false)
 	local targetDistance = TargetArrow.GetEdithTargetDistance(player)
-	local div = (mod.Modules.HELPERS.IsKeyStompPressed(player) and player.CanFly) and 140 or 100
+	local div = (mod.Modules.HELPERS.IsKeyStompPressed(player) and player.CanFly) ? 140 : 100
 
 	Edith.EdithDash(player, targetDirection, targetDistance, div)
 	PutEdithInTarget(player, jumpData)

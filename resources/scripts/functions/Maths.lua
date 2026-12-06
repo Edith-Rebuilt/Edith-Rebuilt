@@ -6,7 +6,7 @@ local Maths = {}
 ---@param power number
 ---@return integer
 function Maths.exp(number, coeffcient, power)
-    return number ~= 0 and coeffcient * number ^ (power - 1) or 0
+    return number ~= 0 ? coeffcient * number ^ (power - 1) : 0
 end
 
 ---Converts seconds to game update frames

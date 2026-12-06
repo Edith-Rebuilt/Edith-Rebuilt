@@ -33,7 +33,7 @@ local function DamageManager(parent, ent, damage, knockback)
 	local FrozenMult = ent:HasEntityFlags(EntityFlag.FLAG_FREEZE) and 1.2 or 1
 	damage = (damage * FrozenMult)
 
-	local pushMult = mod.Modules.STATUS_EFFECTS.EntHasStatusEffect(ent, status.SALTED) and 2 or 1
+	local pushMult = mod.Modules.STATUS_EFFECTS.EntHasStatusEffect(ent, status.SALTED) ? 2 : 1
 	mod.Modules.LAND.LandDamage(ent, parent, damage, knockback * pushMult)
 end
 
@@ -153,7 +153,7 @@ end
 local function TriggerBombExplosion(player, params)
     if params.RocketLaunch then return end
 
-	local bombDamage = player:HasCollectible(CollectibleType.COLLECTIBLE_MR_MEGA) and 185 or 100
+	local bombDamage = player:HasCollectible(CollectibleType.COLLECTIBLE_MR_MEGA) ? 185 : 100
 
     game:BombExplosionEffects(player.Position, bombDamage, player:GetBombFlags(), Color.Default, player)
 
@@ -182,7 +182,7 @@ function Stomp.BombLandManager(player, params)
 	local Player = mod.Modules.PLAYER
 	local isEdith = Player.IsEdith(player, false)
 	local isTEdith = Player.IsEdith(player, true)
-	local isBombLand = isEdith and params.BombStomp or isTEdith and params.ParryBomb or false
+	local isBombLand = isEdith ? params.BombStomp : isTEdith ? params.ParryBomb : false
 
 	if not isBombLand then return end
 

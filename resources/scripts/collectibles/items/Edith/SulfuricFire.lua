@@ -29,8 +29,8 @@ end
 ---@param player EntityPlayer
 ---@return number, number
 local function GetSulfuricMultipliers(player)
-    local judasMult = Player.IsJudasWithBirthright(player) and SULFURIC.JUDAS_MULT or 1
-    local carBatteryMult = player:HasCollectible(CollectibleType.COLLECTIBLE_CAR_BATTERY) and SULFURIC.CAR_BATTERY_MULT or 1
+    local judasMult = Player.IsJudasWithBirthright(player) ? SULFURIC.JUDAS_MULT : 1
+    local carBatteryMult = player:HasCollectible(CollectibleType.COLLECTIBLE_CAR_BATTERY) ? SULFURIC.CAR_BATTERY_MULT : 1
     return judasMult, carBatteryMult
 end
 
@@ -51,7 +51,7 @@ mod:AddCallback(ModCallbacks.MC_USE_ITEM, function (_, _, _, player, flag)
     if flag & UseFlag.USE_CARBATTERY == UseFlag.USE_CARBATTERY then return end
 
     local judasMult, carBatteryMult = GetSulfuricMultipliers(player)
-    local radius = Player.IsJudasWithBirthright(player) and SULFURIC.RADIUS_JUDAS or SULFURIC.RADIUS_BASE
+    local radius = Player.IsJudasWithBirthright(player) ? SULFURIC.RADIUS_JUDAS : SULFURIC.RADIUS_BASE
     local hitEnemies = Isaac.FindInRadius(player.Position, radius, EntityPartition.ENEMY)
 
     if #hitEnemies <= 0 then return end

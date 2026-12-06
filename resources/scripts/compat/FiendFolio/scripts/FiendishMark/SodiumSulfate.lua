@@ -24,7 +24,7 @@ return {
             entData.SulfateHits = entData.SulfateHits or 0
             entData.SulfateHits = entData.SulfateHits + 1
 
-            local maxHitsToIrritate = ent:IsBoss() and 10 or 3
+            local maxHitsToIrritate = ent:IsBoss() ? 10 : 3
 
             if entData.SulfateHits < maxHitsToIrritate then return end
 

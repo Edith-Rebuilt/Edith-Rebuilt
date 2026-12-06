@@ -34,7 +34,7 @@ local function ShootSalTear(player, entity)
         position = entity.Position,
         velocity = rng:RandomVector():Resized(20),
         apply = function(tear)
-            Helpers.ForceSaltTear(tear, false)
+            Helpers.ForceSaltTear(tear)
             tear:AddTearFlags(TearFlags.TEAR_PIERCING)
             data(tear).IsSalTear = true
         end,

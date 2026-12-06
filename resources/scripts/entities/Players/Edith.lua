@@ -464,7 +464,7 @@ end
 local function JumpFallScale(player)
 	local frame = Jump.GetFallFrame(player)
 	local canFly = player.CanFly
-	local startframe = canFly and 1 or 5
+	local startframe = canFly ? 1 : 5
 
 	if frame < startframe then return end
 	if canFly and params(player).IsDefensiveStomp then return end

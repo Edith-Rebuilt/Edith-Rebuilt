@@ -15,8 +15,8 @@ local function SpawnSmokeCloud(player, isStomp)
     ):ToEffect() ---@cast smokeCloud EntityEffect
 
     local randomScale = smokeCloud:GetDropRNG():RandomFloat() * 0.3
-    local baseScale = hasBirthright and 2 or 1.5
-    local timeOut = hasBirthright and 140 or 70
+    local baseScale = hasBirthright ? 2 : 1.5
+    local timeOut = hasBirthright ? 140 : 70
 
     smokeCloud.SpriteScale = Vector(baseScale + randomScale, baseScale + randomScale)
     smokeCloud:SetTimeout(timeOut)

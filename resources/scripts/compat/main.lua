@@ -68,7 +68,7 @@ end
 ---@param script CompatCallbackEntry|CompatCallbackEntry[]
 ---@param modRef? ModReference
 local function RegisterScriptEntries(script, modRef)
-	for _, entry in ipairs(script.callback and { script } or script) do
+	for _, entry in ipairs(script.callback ? { script } : script) do
 		loader.RegisterCallbackEntry(entry, modRef)
 	end
 end
@@ -86,6 +86,8 @@ function loader.PreloadScripts(paths)
 
 	return scripts
 end
+
+local var = 12
 
 -- Ejecuta las funciones devueltas y registra las entradas de callbacks
 ---@param scripts CompatScript[]

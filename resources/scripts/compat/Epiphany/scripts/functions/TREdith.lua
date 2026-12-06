@@ -76,7 +76,7 @@ end
 ---@return number
 function TREdith.GetFlingBurstCharge(player, Static)
 	local flingParams = TREdith.GetFlingStrikeParams(player)
-	local charge = Static and flingParams.FlingStaticCharge or flingParams.FlingMoveCharge
+	local charge = Static ? flingParams.FlingStaticCharge : flingParams.FlingMoveCharge
 
 	return charge
 end

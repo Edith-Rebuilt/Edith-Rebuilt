@@ -44,7 +44,7 @@ local function NeptunusLand(player, isStomp)
     if not weapon then return end
 
     local hasBirthright = isStomp and Player.IsEdithBirthtight(player)
-    SpawnWaterCreep(player, GetChargePercent(weapon), hasBirthright and 2 or 1, hasBirthright and 1.5 or 1)
+    SpawnWaterCreep(player, GetChargePercent(weapon), hasBirthright ? 2 : 1, hasBirthright ? 1.5 : 1)
 end
 
 mod:AddCallback(callbacks.PERFECT_PARRY,   function(_, player) NeptunusLand(player, false) end)

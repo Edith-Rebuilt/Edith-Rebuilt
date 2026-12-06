@@ -85,7 +85,7 @@ local LandSounds = {
 ---@return table
 function Land.GetLandSoundTable(tainted, isParryLand)
 	local TEdithSounds = LandSounds.TEdith
-	return tainted and (isParryLand and TEdithSounds.Parry or TEdithSounds.Hop) or LandSounds.Edith
+	return tainted ? (isParryLand ? TEdithSounds.Parry : TEdithSounds.Hop) : LandSounds.Edith
 end
 
 ---@param ent Entity
@@ -94,7 +94,7 @@ function Land.AddExtraGore(ent, player)
 	if not ent:ToNPC() then return end
 
 	local modules = mod.Modules
-	local ConfigType = modules.PLAYER.IsEdith(player, true) and ConfigDataTypes.TEDITH or ConfigDataTypes.EDITH
+	local ConfigType = modules.PLAYER.IsEdith(player, true) ? ConfigDataTypes.TEDITH : ConfigDataTypes.EDITH
 	local enabledExtraGore = modules.HELPERS.GetConfigData(ConfigType).EnableExtraGore
 
 	if not enabledExtraGore then return end
@@ -183,7 +183,7 @@ local function TryOpenMegaChest(player, pickup)
 	local sprite = pickup:GetSprite()
 	sprite:Play("Idle")
 
-	local targetAnim = player:HasCollectible(CollectibleType.COLLECTIBLE_PAY_TO_PLAY) and "UseCoin" or "UseKey"
+	local targetAnim = player:HasCollectible(CollectibleType.COLLECTIBLE_PAY_TO_PLAY) ? "UseCoin" : "UseKey"
 
 	if not sprite:IsPlaying(targetAnim) or sprite:IsFinished(targetAnim) then
 		sprite:Play(targetAnim)
@@ -381,7 +381,7 @@ local EFFECT = {
 ---@return EffectVariant, number
 local function GetEffectVariantAndSubType(hasWater, IsChap4)
     if hasWater then return EffectVariant.BIG_SPLASH, 2 end
-    return EffectVariant.POOF02, (IsChap4 and 3 or 1)
+    return EffectVariant.POOF02, (IsChap4 ? 3 : 1)
 end
 
 local jumpTags = enums.Tables.JumpTags
@@ -427,14 +427,14 @@ local function GetEdithLandParams(player)
     local isDefensive = Edith.GetJumpStompParams(player).IsDefensiveStomp or IsEdithsHood
     local EdithData = Helpers.GetConfigData(ConfigDataTypes.EDITH) ---@cast EdithData EdithData
 
-    local sizeBase = IsSoulOfEdith and 0.8 or (isDefensive and 0.6 or 0.7)
+    local sizeBase = IsSoulOfEdith ? 0.8 : (isDefensive ? 0.6 : 0.7)
     return {
-        Size = sizeBase * (isRocketLaunch and 1.25 or 1),
+        Size = sizeBase * (isRocketLaunch ? 1.25 : 1),
         SoundPick = EdithData.StompSound,
-        Volume = GetVolume(EdithData.StompVolume) * (isDefensive and 1.5 or 2),
-        ScreenShakeIntensity = isDefensive and 6 or (isRocketLaunch and 14 or 10),
-        GibAmount = EdithData.DisableSaltGibs and 0 or (isRocketLaunch and 14 or 10),
-        GibSpeed = isDefensive and 2 or 3,
+        Volume = GetVolume(EdithData.StompVolume) * (isDefensive ? 1.5 : 2),
+        ScreenShakeIntensity = isDefensive ? 6 : (isRocketLaunch ? 14 : 10),
+        GibAmount = EdithData.DisableSaltGibs ? 0 : (isRocketLaunch ? 14 : 10),
+        GibSpeed = isDefensive ? 2 : 3,
     }
 end
 
@@ -443,11 +443,11 @@ end
 local function GetTEdithLandParams(IsParryLand)
     local TEdithData = mod.Modules.HELPERS.GetConfigData(ConfigDataTypes.TEDITH) ---@cast TEdithData TEdithData
     return {
-        Size = IsParryLand and 0.7 or 0.5,
-        SoundPick = IsParryLand and TEdithData.ParrySound or TEdithData.HopSound,
-        Volume = GetVolume(TEdithData.Volume) * (IsParryLand and 1.5 or 1),
-        ScreenShakeIntensity = IsParryLand and 6 or 3,
-        GibAmount = not TEdithData.DisableSaltGibs and (IsParryLand and 6 or 2) or 0,
+        Size = IsParryLand ? 0.7 : 0.5,
+        SoundPick = IsParryLand ? TEdithData.ParrySound : TEdithData.HopSound,
+        Volume = GetVolume(TEdithData.Volume) * (IsParryLand ? 1.5 : 1),
+        ScreenShakeIntensity = IsParryLand ? 6 : 3,
+        GibAmount = not TEdithData.DisableSaltGibs ? (IsParryLand ? 6 : 2) : 0,
         GibSpeed = 2,
     }
 end
@@ -465,7 +465,7 @@ local function GetLandEffectColor(Variant, BackDrop, IsMortis)
     if Variant == EffectVariant.BIG_SPLASH then
         color = Helpers.GetWaterEffectColor()
     elseif Variant == EffectVariant.POOF02 then
-        color = BackDrop == BackdropType.DROSS and defColor or backColor[BackDrop]
+        color = BackDrop == BackdropType.DROSS ? defColor : backColor[BackDrop]
     end
 
     if IsMortis then
@@ -523,10 +523,7 @@ function Land.LandFeedbackManager(player, soundTable, GibColor, jumpData, IsParr
     local IsChap4 = Helpers.IsChap4()
 	local hasWater = room:HasWater()
 
-    local landParams = (
-		IsEdithJump(jumpData) and GetEdithLandParams(player) or
-		GetTEdithLandParams(IsParryLand)
-	)
+    local landParams = IsEdithJump(jumpData) ? GetEdithLandParams(player) : GetTEdithLandParams(IsParryLand)
 
     Land.SpawnLandGFX(player, landParams, IsChap4)
 
@@ -568,10 +565,7 @@ end
 local function GetLandAnimationSpeed(player)
 	local modules = mod.Modules
 	local isEdith = modules.PLAYER.IsEdith(player, false)
-	local cooldown = (
-		isEdith and 15 / modules.EDITH.GetStompCooldown(player.MoveSpeed) or
-		1
-	)
+	local cooldown = isEdith ? 15 / modules.EDITH.GetStompCooldown(player.MoveSpeed) : 1
 	return cooldown
 end
 

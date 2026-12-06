@@ -37,7 +37,7 @@ end
 ---@param default?  Default
 ---@return Out|Default
 function Helpers.When(value, cases, default)
-    return value and cases[value] or default
+    return value ? cases[value] : default
 end
 
 --[[Perform a Switch/Case-like selection, like @{EdithRebuilt.When}, but takes a
@@ -439,7 +439,7 @@ end
 ---@param color Color?
 ---@param inheritParentVel boolean?
 function Helpers.SpawnSaltGib(parent, Number, speed, color, inheritParentVel)
-    local finalColor = color and BlendGibColor(parent.Color, color) or Color.Default
+    local finalColor = color ? BlendGibColor(parent.Color, color) : Color.Default
 
     for _ = 1, Number do
         local saltGib = Isaac.Spawn(
@@ -463,7 +463,7 @@ local WaterBlueColor = Color(0.7, 0.75, 1)
 function Helpers.GetWaterEffectColor()
 	local waterColor = room:GetFXParams().WaterEffectColor
 
-	return (waterColor.R == 1 and waterColor.G == 1 and waterColor.B == 1) and WaterBlueColor or waterColor
+	return (waterColor.R == 1 and waterColor.G == 1 and waterColor.B == 1) ? WaterBlueColor : waterColor
 end
 
 ---Helper function to find out how large a bomb explosion is based on the damage inflicted.
@@ -528,7 +528,7 @@ end
 ---@param tear EntityTear
 ---@param player EntityPlayer
 local function SetSaltTearSize(tear, player)
-	local tearSizeMult = player:HasCollectible(CollectibleType.COLLECTIBLE_SOY_MILK) and 1 or 0.85
+	local tearSizeMult = player:HasCollectible(CollectibleType.COLLECTIBLE_SOY_MILK) ? 1 : 0.85
 	tear.Scale = tear.Scale * tearSizeMult
 
 end
@@ -717,7 +717,7 @@ function Helpers.IDToMarkup(ID)
 end
 
 function Helpers.GetCurrentChapter()
-    local chapterDiv = game:IsGreedMode() and 1 or 2
+    local chapterDiv = game:IsGreedMode() ? 1 : 2
     return math.ceil(level:GetStage() / chapterDiv)
 end
 

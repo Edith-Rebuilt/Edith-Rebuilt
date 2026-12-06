@@ -27,7 +27,7 @@ end
 ---@return EntityEffect
 function targetArrow.GetEdithTarget(player, tainted)
 	local Data = targetArrow.getTargetData(player)
-	return tainted and Data.TaintedEdithTarget or Data.EdithTarget
+	return tainted ? Data.TaintedEdithTarget : Data.EdithTarget
 end
 
 ---Checks if Edith's target is moving
@@ -51,7 +51,7 @@ end
 function targetArrow.GetEdithTargetDistance(player)
 	local target = targetArrow.GetEdithTarget(player, false)
 	if not target then return 0 end
-	return target and player.Position:Distance(target.Position) or 0
+	return player.Position:Distance(target.Position) 
 end
 
 ---Returns distance between Edith and her target
@@ -60,7 +60,7 @@ end
 function targetArrow.GetEdithTargetDistanceSquared(player)
 	local target = targetArrow.GetEdithTarget(player, false)
 	if not target then return 0 end
-	return target and player.Position:DistanceSquared(target.Position) or 0
+	return player.Position:DistanceSquared(target.Position) 
 end
 
 ---Function to spawn Edith's Target, setting `tainted` to `true` will Spawn Tainted Edith's Arrow
@@ -71,7 +71,7 @@ function targetArrow.SpawnEdithTarget(player, tainted)
 	if targetArrow.GetEdithTarget(player, tainted or false) then return end 
 
 	local Data = targetArrow.getTargetData(player)
-	local TargetVariant = tainted and variants.EFFECT_EDITH_B_TARGET or variants.EFFECT_EDITH_TARGET
+	local TargetVariant = tainted ? variants.EFFECT_EDITH_B_TARGET : variants.EFFECT_EDITH_TARGET
 	local target = Isaac.Spawn(	
 		EntityType.ENTITY_EFFECT,
 		TargetVariant,
@@ -220,7 +220,7 @@ local function DoorTransitionManager(player, door, flags, lostCurse)
 
     if flags.Mineshaft then
         roomTarget = (
-            targetDimension == Dimension.MINESHAFT and 162 or lastNormalRoomIndex
+            targetDimension == Dimension.MINESHAFT ? 162 : lastNormalRoomIndex
         )
     end
 

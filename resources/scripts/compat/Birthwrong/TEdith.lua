@@ -19,7 +19,7 @@ Birthwrong.registerDescription(enums.PlayerType.PLAYER_EDITH_B, "The sky breaks 
 local function SpawnProjectile(position, rng)
     local proj = Isaac.Spawn(EntityType.ENTITY_PROJECTILE, ProjectileVariant.PROJECTILE_ROCK, 0, position, Vector.Zero, nil):ToProjectile() ---@cast proj EntityProjectile
 
-    local fireFlag = ModRNG.RandomBoolean(rng, PROJ_PARAMS.FIRE_WAVE_CHANCE) and ProjectileFlags.FIRE_WAVE or ProjectileFlags.FIRE_SPAWN
+    local fireFlag = ModRNG.RandomBoolean(rng, PROJ_PARAMS.FIRE_WAVE_CHANCE) ? ProjectileFlags.FIRE_WAVE : ProjectileFlags.FIRE_SPAWN
 
     proj:AddProjectileFlags(ProjectileFlags.HIT_ENEMIES | fireFlag)
     proj.Height = PROJ_PARAMS.PROJ_HEIGHT_BASE * ModRNG.RandomFloat(rng, 0.75, 1.25)
