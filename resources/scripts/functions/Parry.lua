@@ -291,7 +291,7 @@ end
 local function CalcParryCooldown(isTaintedEdith, perfectParry, hasBirthcake)
     if not isTaintedEdith then return 0 end
     if not perfectParry then return 25 end
-    return 12
+    return 15
 end
 
 ---@param entities Entity[]
@@ -413,6 +413,8 @@ local function ResolveParryCooldown(player, hopParams, isTaintedEdith, perfectPa
         local heatAdd = math.ceil(45 * hopParams.ParryHeat ^ 2)
         hopParams.ParryCooldown = CalcParryCooldown(isTaintedEdith, perfectParry, hasBirthcake) + heatAdd
     end
+
+    print(hopParams.ParryCooldown)
 
     data(player).MaxParryCooldown = hopParams.ParryCooldown
 end
