@@ -14,7 +14,7 @@ function JackOfClubs:OnJackOfClubsUse(_, player)
     for _, enemy in pairs(Helpers.GetEnemies()) do
         local enemyPos = enemy.Position
 
-        if not ModRNG.RandomBoolean(rng, 0.6) then goto continue end
+        if not ModRNG.RandomBoolean(rng, 0.6) then continue end
         game:BombExplosionEffects(
             enemyPos,
             100,
@@ -26,7 +26,7 @@ function JackOfClubs:OnJackOfClubsUse(_, player)
             false,
             0
         )
-        if not ModRNG.RandomBoolean(rng) then goto continue end
+        if not ModRNG.RandomBoolean(rng) then continue end
         Isaac.Spawn(
             EntityType.ENTITY_PICKUP,
             PickupVariant.PICKUP_BOMB,
