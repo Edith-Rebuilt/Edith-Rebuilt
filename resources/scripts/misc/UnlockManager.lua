@@ -18,6 +18,7 @@ local Helpers = modules.HELPERS
 local Player = modules.PLAYER
 local StatusEffects = modules.STATUS_EFFECTS
 local TEdithMod = modules.TEDITH
+local Parry = modules.PARRY_HOP
 
 local callbacks = enums.Callbacks
 
@@ -149,7 +150,7 @@ end
 ---@return {Difficulty: Difficulty, Unlock: Achievement}?
 local function GetUnlockTable(mark, player)
     local tableRef = (
-        player == players.PLAYER_EDITH ? UnlockTable.Edith : 
+        player == players.PLAYER_EDITH ? UnlockTable.Edith :
         player == players.PLAYER_EDITH ? UnlockTable.TEdith : nil
     )
 
@@ -263,7 +264,7 @@ mod:AddCallback(callbacks.POST_PARRY_LAND, function (_, player, ent)
 
 	if not PersistentData then return end
 
-    local parryType = TEdithMod.GetParryType(TEdithMod.GetHopParryParams(player))
+    local parryType = Parry.GetParryType(TEdithMod.GetHopParryParams(player))
 
     PersistentData.ConsecutiveParries = PersistentData.ConsecutiveParries or 0
 

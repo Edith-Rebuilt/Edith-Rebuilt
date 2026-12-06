@@ -5,6 +5,8 @@ local modules = mod.Modules
 local Player = modules.PLAYER
 local helpers = modules.HELPERS
 local TEdithMod = modules.TEDITH
+local Parry = modules.PARRY_HOP
+local parryTypes = enums.ParryTypes
 local data = mod.DataHolder.GetEntityData
 
 ---@param player EntityPlayer
@@ -94,7 +96,7 @@ end)
 mod:AddCallback(Callbacks.POST_PARRY_LAND, function(_, player)
     local params = TEdithMod.GetHopParryParams(player)
 
-    if TEdithMod.GetParryType(params) ~= 2 then return end
+    if Parry.GetParryType(params) ~= parryTypes.PERFECT then return end
     InitLudoPush(player, params.ParriedEnemies, params.ParryKnockback)
 end)
 

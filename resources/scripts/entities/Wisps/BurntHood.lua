@@ -1,11 +1,14 @@
 local mod = EdithRebuilt
 local enums = mod.Enums
+
 local modules = mod.Modules
 local Helpers = modules.HELPERS
+local Parry = modules.PARRY_HOP
+local TEdithMod = modules.TEDITH
+
 local BurntHoodID = enums.CollectibleType.COLLECTIBLE_BURNT_HOOD
 local data = mod.DataHolder.GetEntityData
 local callbacks = enums.Callbacks
-local TEdithMod = modules.TEDITH
 local Jump = modules.JUMP
 
 ---@param fam EntityFamiliar
@@ -16,7 +19,7 @@ mod:AddCallback(ModCallbacks.MC_FAMILIAR_INIT, function (_, fam)
 end)
 
 mod:AddCallback(callbacks.POST_PARRY_LAND, function (_, player)
-    local hpMult = TEdithMod.GetParryType(TEdithMod.GetHopParryParams(player)) / 2
+    local hpMult = Parry.GetParryType(TEdithMod.GetHopParryParams(player)) / 2
 
     for _, ent in ipairs(Isaac.FindByType(EntityType.ENTITY_FAMILIAR, FamiliarVariant.WISP, BurntHoodID)) do
         local famData = data(ent)

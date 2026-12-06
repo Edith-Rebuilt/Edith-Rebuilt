@@ -359,17 +359,4 @@ function TEdith.ParryTriggerManager(player, IsGrudge, hopParams, jumpData)
     player:MultiplyFriction(0.1)
 end
 
----@param hopParams TEdithHopParryParams
----@return ParryTypes
-function TEdith.GetParryType(hopParams)
-	local impreciseCount = #hopParams.ImpreciseParriedEnemies
-	local perfectCount = #hopParams.ParriedEnemies
-
-	if impreciseCount > 0 then
-		return perfectCount > 0 ? parryTypes.PERFECT : parryTypes.IMPRECISE
-	end
-
-	return parryTypes.FAILED
-end
-
 return TEdith

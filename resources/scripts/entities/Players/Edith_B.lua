@@ -507,7 +507,7 @@ local function OverHeatManager(player, parryType)
 end
 
 mod:AddCallback(enums.Callbacks.POST_PARRY_LAND, function(_, player)
-	local parryType = TEdithMod.GetParryType(TEdithMod.GetHopParryParams(player))
+	local parryType = ParryHop.GetParryType(TEdithMod.GetHopParryParams(player))
 
 	ParryHopDashChargeBonus(player, parryType)
 	OverHeatManager(player, parryType)
