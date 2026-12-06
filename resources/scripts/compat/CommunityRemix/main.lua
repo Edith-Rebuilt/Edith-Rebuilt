@@ -19,20 +19,17 @@ local failsafe = loader.PreloadScripts({
 })
 
 local function CRemixCompat()
-    local version = { 1, 1, 0, "" }
-
     loader.ApplyScripts(entries, EdithRebuilt.SaltHearts)
 
-    local beta = false
-    EdithRebuilt.SaltHearts.Version = "v" .. version[1].. "." .. version[2] .. "." .. version[3] .. version[4] .. (beta and "β" or "")
-
-    local message = "Community Remix module (Salt Hearts + Clot) " .. EdithRebuilt.SaltHearts.Version .. " loaded correctly"
-
-    EdithRebuilt.Log(message)
+    EdithRebuilt.LogVersion(
+        "Community Remix module (Salt Hearts + Clot) ", 
+        {1, 1, 0, ""}, 
+        false, 
+        EdithRebuilt.SaltHearts
+    )
 end
 
 local function CRemixFailsafe()
-    print("community remix failsafe")
     loader.ApplyScripts(failsafe, EdithRebuilt.SaltHearts)
 end
 

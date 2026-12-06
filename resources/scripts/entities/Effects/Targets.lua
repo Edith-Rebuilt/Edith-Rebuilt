@@ -217,7 +217,7 @@ local function DrawTargetLine(effect, player, saveData)
 	local effectSprite = effect:GetSprite()
 	local color = effect.Color
 	local frameLimit = Helpers.When(effectSprite:GetAnimation(), tables.FrameLimits, 0)
-	local isObscure = effectSprite:GetFrame() >= frameLimit
+	local isObscure = frameLimit and effectSprite:GetFrame() >= frameLimit
 	local lineColor = GetTargetVisualParams(saveData.TargetDesign.Design).LineColor or color
 	targetlineColor:SetColorize(lineColor.R, lineColor.G, lineColor.B, 1)
 	drawLine(player.Position, effect.Position, targetlineColor, isObscure)

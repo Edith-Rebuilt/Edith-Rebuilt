@@ -24,6 +24,8 @@ local function BirthcakeCompat()
         birthCakeAPI:AddBirthcakePickupText(k, v.Description)
         birthCakeAPI:AddBirthcakeSprite(k, v.SpriteInfo)
     end
+
+    EdithRebuilt.LogVersion("Birthcake Rebaked module ", {1, 0, 0, ""})
 end
 
 EdithRebuilt.PatchesLoader.RegisterPatch("BirthcakeRebaked", BirthcakeCompat)

@@ -31,6 +31,20 @@ function EdithRebuilt.Log(str)
 	print(string)
 end
 
+---@param str string
+---@param version {[1]: integer, [2]: integer, [3]: integer, [4]: string}
+---@param beta? boolean
+---@param modRef? ModReference | table
+function EdithRebuilt.LogVersion(str, version, beta, modRef)
+	beta = beta or false
+	local ver = "v" .. version[1] .. "." .. version[2] .. "." .. version[3] .. version[4] .. (beta ? "β" : "")
+	EdithRebuilt.Log(str .. ver .. " loaded correctly")
+
+	if modRef then
+		modRef.Version = ver
+	end
+end
+
 font:Unload()
 font = nil
 
@@ -82,10 +96,6 @@ mod:AddCallback(ModCallbacks.MC_POST_GAME_STARTED, function()
 	utils.RNG:SetSeed(utils.Game:GetSeeds():GetStartSeed())
 end)
 
-local version = { 2, 0, 0, "" }
-local beta = true
-EdithRebuilt.Version = "v" .. version[1].. "." .. version[2] .. "." .. version[3] .. version[4] .. (beta and "β" or "")
-
-EdithRebuilt.Log(EdithRebuilt.Version .. " loaded correctly")
+EdithRebuilt.LogVersion("", { 2, 0, 0, "" }, true, EdithRebuilt)
 
 include("resources.scripts.compat.main")

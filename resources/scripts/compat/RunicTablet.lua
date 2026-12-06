@@ -18,4 +18,6 @@ local enums = mod.Enums
 
 EdithRebuilt.PatchesLoader.RegisterPatch("RunicTablet", function ()
     RunicTablet.Collectible.RunicTablet.CUSTOM_EFFECTS[enums.Card.CARD_SOUL_EDITH] = true
+
+    EdithRebuilt.LogVersion("Runic Tablet module ", {1, 0, 1, ""})
 end)

@@ -17,23 +17,11 @@ local entries = loader.PreloadScripts({
 })
 
 local function FiendFolioCompat()
-	EdithRebuilt.FiendFolio = RegisterMod("Edith: Rebuilt (Fiend Foloi)", 1)
+	EdithRebuilt.FiendFolio = RegisterMod("Edith: Rebuilt (Fiend Folio)", 1)
 
 	loader.ApplyScripts(entries, EdithRebuilt.FiendFolio)
 
-	local version = {
-        1,
-        0,
-        0,
-        ""
-    }
-
-    local beta = true
-    EdithRebuilt.FiendFolio.Version = "v" .. version[1].. "." .. version[2] .. "." .. version[3] .. version[4] .. (beta and "β" or "")
-
-    local message = "Fiend Folio module " .. EdithRebuilt.FiendFolio.Version .. " loaded correctly"
-
-    EdithRebuilt.Log(message)
+	EdithRebuilt.LogVersion("Fiend Folio Module ", {1, 0, 0, ""}, true, EdithRebuilt.FiendFolio)
 end
 
 EdithRebuilt.PatchesLoader.RegisterPatch("FiendFolio", FiendFolioCompat)

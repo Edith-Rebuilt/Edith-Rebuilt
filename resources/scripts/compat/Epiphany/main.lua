@@ -43,11 +43,9 @@ local function EpiphanyCompat()
 
     RegisterTREdith()
 
+    EdithRebuilt.LogVersion("Epiphany module (Tarnished Edith + unlocks) ", {1, 0, 0, ""}, true, EdithRebuilt.Epiphany)
+
 	loader.ApplyScripts(entries, EdithRebuilt.Epiphany)
-
-	EdithRebuilt.Epiphany.Version = "v" .. version[1] .. "." .. version[2] .. "." .. version[3] .. version[4] .. (beta and "β" or "")
-
-	EdithRebuilt.Log("Epiphany module (Tarnished Edith + unlocks) " .. EdithRebuilt.Epiphany.Version .. " loaded correctly")
 end
 
 local function EpiphanyFailsafe()
