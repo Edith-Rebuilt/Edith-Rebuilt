@@ -244,7 +244,8 @@ local smoothFactor = 0.25
 ---@param HopVec Vector
 ---@param speedBase number
 local function ManageEdithDash(player, HopVec, chargeMult, speedBase)
-	local targetVel = (((HopVec * 2) * (speedBase + (player.MoveSpeed - 1))) * TEdith.HopCurve(chargeMult))
+	local chargeExp = mod.Modules.MATHS.exp(TEdith.HopCurve(chargeMult), 1, 1.5)
+	local targetVel = HopVec * 2 * (speedBase + (player.MoveSpeed - 1)) * chargeExp
 
 	player.Velocity = player.Velocity + (targetVel - player.Velocity) * smoothFactor
 end
