@@ -414,7 +414,7 @@ local function ResolveParryCooldown(player, hopParams, isTaintedEdith, perfectPa
         local heatAdd = perfectParry ? math.ceil(45 * hopParams.ParryHeat ^ 2) : 0
         hopParams.ParryCooldown = CalcParryCooldown(isTaintedEdith, perfectParry, hasBirthcake) + heatAdd
     end
-    
+
     data(player).MaxParryCooldown = hopParams.ParryCooldown
 end
 
@@ -487,7 +487,7 @@ function Parry.ParryLandManager(player, hopParams, isTaintedEdith)
     TriggerParryKnockback(player,hopParams.ParriedEnemies,hopParams.ParryKnockback)
 
     local iFrames =
-        (perfectParry ? 30 : 25)
+        (perfectParry ? 30 : 15)
         + math.ceil(
             (
                 hopParams.HopStaticCharge
