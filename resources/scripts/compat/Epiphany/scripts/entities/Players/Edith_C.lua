@@ -438,12 +438,13 @@ local function StrikeEnemy(player, flingParams, ent)
 
     flingParams.StruckEntities[entHash] = true
 
+    local hpBefore = ent.HitPoints
     Isaac.RunCallback(edithCallbacks.STRIKE_HIT_ENEMY, player, ent, flingParams)
 
     Land.LandDamage(ent, player, flingParams.StrikeDamage, flingParams.StrikeKnockback)
     sfx:Play(SoundEffect.SOUND_MEATY_DEATHS)
 
-    Bounce.TriggerEnemyBounce(player, flingParams, ent, entHash)
+    Bounce.TriggerEnemyBounce(player, flingParams, ent, entHash, hpBefore)
 end
 
 ---@param player EntityPlayer
@@ -585,7 +586,7 @@ return {
                 Isaac.RunCallback(edithCallbacks.STRIKE_HIT_GRID, player, door, flingParams)
             end
 
-            Bounce.SnapshotMotion(player)
+            Bounce.SnapshotMotion(player, flingParams)
         end,
         callback = ModCallbacks.MC_PRE_PLAYER_UPDATE
     },
