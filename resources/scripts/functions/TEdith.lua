@@ -304,10 +304,13 @@ end
 ---@param hopParams TEdithHopParryParams
 function TEdith.HopDashChargeManager(player, arrow, hopParams)
 	local isJumping = mod.Modules.JUMP.IsJumping(player)
-    if arrow.FrameCount > 1 and not hopParams.IsHoping and not isJumping then
-		local chargeAdd = enums.Misc.BaseHopChargeAdder * mod.Modules.MATHS.exp(player.MoveSpeed, 1, 1.5)
-        TEdith.AddHopDashCharge(player, chargeAdd, 0.5)
-    end
+    if not (arrow.FrameCount > 1 and not hopParams.IsHoping and not isJumping) then return end
+
+	local charge = TEdith.GetHopDashCharge(player, false, false)
+	local mult = charge > 0 ? TEdith.HopCurve(charge/100) * 1.5 : 1
+
+	local chargeAdd = enums.Misc.BaseHopChargeAdder * mod.Modules.MATHS.exp(player.MoveSpeed, 1, 1.5) * mult
+	TEdith.AddHopDashCharge(player, chargeAdd, 0.5)
 end
 
 ---@param player EntityPlayer
