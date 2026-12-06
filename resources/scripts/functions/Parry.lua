@@ -415,8 +415,6 @@ local function ResolveParryCooldown(player, hopParams, isTaintedEdith, perfectPa
         hopParams.ParryCooldown = CalcParryCooldown(isTaintedEdith, perfectParry, hasBirthcake) + heatAdd
     end
 
-    print(hopParams.ParryCooldown)
-
     data(player).MaxParryCooldown = hopParams.ParryCooldown
 end
 
@@ -427,10 +425,10 @@ function Parry.GetParryType(hopParams)
 	local perfectCount = #hopParams.ParriedEnemies
 
 	if impreciseCount > 0 then
-		return perfectCount > 0 ? parryTypes.PERFECT : parryTypes.IMPRECISE
+		return perfectCount > 0 ? ParryType.PERFECT : ParryType.IMPRECISE
 	end
 
-	return parryTypes.FAILED
+	return ParryType.FAILED
 end
 
 ---Manages Tainted Edith and Burnt Hood parry landings.
@@ -487,10 +485,6 @@ function Parry.ParryLandManager(player, hopParams, isTaintedEdith)
 
     TriggerParryKnockback(player, hopParams.ImpreciseParriedEnemies, hopParams.ParryKnockback)
     TriggerParryKnockback(player,hopParams.ParriedEnemies,hopParams.ParryKnockback)
-
-    local parryType = mod.Modules.TEDITH.GetParryType(hopParams)
-
-    print()
 
     local iFrames =
         (perfectParry ? 30 : 25)
