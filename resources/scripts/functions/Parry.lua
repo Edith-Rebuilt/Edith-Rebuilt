@@ -10,6 +10,7 @@ local callbacks = enums.Callbacks
 local status = enums.EdithStatusEffects
 local VecOne = Vector.One
 local data = mod.DataHolder.GetEntityData
+local ParryType = enums.ParryTypes
 
 local Parry = {}
 
@@ -290,7 +291,7 @@ end
 ---@return number
 local function CalcParryCooldown(isTaintedEdith, perfectParry, hasBirthcake)
     if not isTaintedEdith then return 0 end
-    if not perfectParry then return 25 end
+    if not perfectParry then return 20 end
     return 15
 end
 
