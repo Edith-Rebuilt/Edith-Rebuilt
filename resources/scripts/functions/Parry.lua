@@ -487,8 +487,7 @@ function Parry.ParryLandManager(player, hopParams, isTaintedEdith)
     TriggerParryKnockback(player,hopParams.ParriedEnemies,hopParams.ParryKnockback)
 
     local iFrames = perfectParry ? 30 : 15
-        -- perfectParry ? 30  + math.ceil(( hopParams.HopStaticCharge + hopParams.HopStaticBRCharge * 0.25 ) / 4
-        -- ) : 15
+    hopParams.HasSpeedChargeBonus = perfectParry
 
     player:SetMinDamageCooldown(iFrames)
     TriggerParryShockwave(player, perfectParry)

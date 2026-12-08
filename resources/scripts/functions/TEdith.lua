@@ -30,6 +30,7 @@ local data = mod.DataHolder.GetEntityData
 ---@field IsBlazingParry boolean
 ---@field ParryBomb boolean
 ---@field GrudgeDash boolean
+---@field HasSpeedChargeBonus boolean
 
 local function NewHopParryParams()
 	return {
@@ -52,7 +53,8 @@ local function NewHopParryParams()
 		ImpreciseParriedEnemies = {},
 		GrudgeDash = false,
 		ParryBomb = false,
-		IsBlazingParry = false
+		IsBlazingParry = false,
+		HasSpeedChargeBonus = false
 	} --[[@as TEdithHopParryParams]]
 end
 
@@ -235,6 +237,7 @@ local function ManageEdithHop(player, hopParams, isHopVecZero, isJumping, isGrud
 		mod.Modules.JUMP.InitTaintedEdithHop(player, TEdith.GetHopDashCharge(player, false, false))
 	end
 
+	hopParams.HasSpeedChargeBonus = false
 	hopParams.IsHoping = true
 end
 
@@ -244,6 +247,7 @@ local smoothFactor = 0.25
 ---@param HopVec Vector
 ---@param speedBase number
 local function ManageEdithDash(player, HopVec, chargeMult, speedBase)
+	local chargeExp = mod.Modules.MATHS.exp(TEdith.HopCurve(chargeMult), 1, 1.4)
 	local targetVel = HopVec * 2 * (speedBase + (player.MoveSpeed - 1)) * chargeExp
 
 	player.Velocity = player.Velocity + (targetVel - player.Velocity) * smoothFactor
@@ -307,8 +311,9 @@ function TEdith.HopDashChargeManager(player, arrow, hopParams)
 
 	local charge = TEdith.GetHopDashCharge(player, false, false)
 	local mult = charge > 0 ? TEdith.HopCurve(charge/100) * 1.5 : 1
+	local parryMult = hopParams.HasSpeedChargeBonus ? 1.5 : 1
 
-	local chargeAdd = enums.Misc.BaseHopChargeAdder * mod.Modules.MATHS.exp(player.MoveSpeed, 1, 1.5) * mult
+	local chargeAdd = enums.Misc.BaseHopChargeAdder * mod.Modules.MATHS.exp(player.MoveSpeed, 1, 1.5) * mult * parryMult
 	TEdith.AddHopDashCharge(player, chargeAdd, 0.5)
 end
 
