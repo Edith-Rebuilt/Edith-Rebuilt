@@ -255,6 +255,9 @@ local function TriggerParryShockwave(player, hasPerfectParry)
     game:MakeShockwave(player.Position, 0.035, 0.025, 2)
 end
 
+local PARRY_BASE_MULTIPLIER = 1.5
+local PARRY_HEAT_MULTIPLIER = 1
+
 ---@param player EntityPlayer
 ---@param hopParams TEdithHopParryParams
 ---@param isTaintedEdith boolean
@@ -274,12 +277,7 @@ local function CalcParryDamage(player, hopParams, isTaintedEdith)
     local damage = rawFormula * birthrightMultiplier * multishotMultiplier
 
     if isTaintedEdith then
-        local heat = hopParams.ParryHeat
-        local heatBonus = 1 + (1.5 + heat) / 3
-        local chargeBonus =
-            1 + (hopParams.HopStaticCharge + hopParams.HopStaticBRCharge) / 400
-
-        damage = damage * heatBonus * chargeBonus
+        damage = damage * (1.5 + 1 * hopParams.ParryHeat ^ 2)
     end
 
     return damage, hasBirthcake
