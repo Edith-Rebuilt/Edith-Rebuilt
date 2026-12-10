@@ -492,6 +492,7 @@ end
 local HeatAdders = {
 	[parryTypes.IMPRECISE] = 0.1,
 	[parryTypes.PERFECT] = 0.25,
+	[parryTypes.PERFECT_TEAR] = 0.35,
 }
 
 ---@param player EntityPlayer
@@ -507,8 +508,6 @@ end
 
 mod:AddCallback(enums.Callbacks.POST_PARRY_LAND, function(_, player)
 	local parryType = ParryHop.GetParryType(TEdithMod.GetHopParryParams(player))
-
-	-- ParryHopDashChargeBonus(player, parryType)
 	OverHeatManager(player, parryType)
 end)
 

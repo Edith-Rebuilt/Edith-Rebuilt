@@ -422,6 +422,10 @@ function Parry.GetParryType(hopParams)
 	local impreciseCount = #hopParams.ImpreciseParriedEnemies
 	local perfectCount = #hopParams.ParriedEnemies
 
+    if perfectCount == 1 and hopParams.ParriedEnemies[1].Type == EntityType.ENTITY_TEAR then
+        return ParryType.PERFECT_TEAR
+    end
+
 	if impreciseCount > 0 then
 		return perfectCount > 0 ? ParryType.PERFECT : ParryType.IMPRECISE
 	end
