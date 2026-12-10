@@ -37,6 +37,12 @@ local Colors = {
 
 local PARRY_KILL_CHECK_DELAY = 3 -- frames de margen antes de comprobar si el enemigo marcado sigue vivo
 
+---@param player EntityPlayer
+---@param params TEdithHopParryParams
+local function IsTEdithMovingFastEnough(player, params)
+	return TEdithMod.GetHopDashCharge(player, false, false) >= 20
+end	
+
 ---@param ent Entity
 mod:AddCallback(enums.Callbacks.PERFECT_PARRY_KILL, function(_, _, ent)
 	data(ent).KilledByParry = game:GetFrameCount() -- frame del parry
@@ -577,7 +583,7 @@ end)
 mod:AddCallback(ModCallbacks.MC_PRE_PLAYER_GRID_COLLISION, function(_, player, _, grid)
 	if not grid then return end
 	if not Player.IsEdith(player, true) then return end
-
+	
 	local playerData = data(player)
 	local params = TEdithMod.GetHopParryParams(player)
 	local isMoving = params.IsHoping or params.GrudgeDash
@@ -586,6 +592,7 @@ mod:AddCallback(ModCallbacks.MC_PRE_PLAYER_GRID_COLLISION, function(_, player, _
 	local tnt = grid:ToTNT()
 	local IsJumping = Jump.IsJumping(player)
 
+	if not IsTEdithMovingFastEnough(player, params) then return end
 	if not isMoving then return end
 
 	if rock or poop or tnt then
