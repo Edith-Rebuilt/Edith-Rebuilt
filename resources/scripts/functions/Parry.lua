@@ -14,6 +14,24 @@ local ParryType = enums.ParryTypes
 
 local Parry = {}
 
+local PARRY_BASE_MULTIPLIER = 1.5
+local PARRY_HEAT_MULTIPLIER = 1
+
+local IMPRECISE_COOLDOWN = 20
+local PERFECT_COOLDOWN = 15
+local HEAT_COOLDOWN_PENALTY = 45
+
+local IMPRECISE_IFRAMES = 15
+local PERFECT_IFRAMES = 30
+
+local IMPRECISE_DAMAGE_MULT = 0.25
+local IMPRECISE_PUSH = 20
+local CINDER_PUSH_MULT = 1.5
+local CINDER_DAMAGE_MULT = 1.25
+
+local TEAR_BOOST_SPEED = 20
+local TEAR_BOOST_DAMAGE = 1.5
+
 ---@param player EntityPlayer
 ---@param HopParams TEdithHopParryParams
 function Parry.TaintedEdithHop(player, HopParams)
@@ -68,201 +86,55 @@ function Parry.TaintedEdithHop(player, HopParams)
     end
 end
 
----@param player EntityPlayer
+---@param ent Entity
 ---@return boolean
-local function HasBirthright(player)
-    return mod.Modules.PLAYER.PlayerHasBirthright(player)
+local function IsLudoTear(ent)
+    return ent:ToTear() ~= nil and data(ent).LudoTear == true
 end
 
----@param ent Entity
----@param HopParams TEdithHopParryParams
----@param hasBirthright boolean
-local function ParryTearManager(ent, HopParams, hasBirthright)
-    local tear = ent:ToTear()
-    if not tear then return end
-    if data(tear).LudoTear then return end
+---@param list Entity[]
+---@return integer entities
+---@return integer tears
+local function CountParried(list)
+    local entities = 0
+    local tears = 0
 
-    mod.Modules.HELPERS.BoostTear(
-        tear,
-        20,
-        1.5 + (
-            (HopParams.HopStaticCharge + HopParams.HopStaticBRCharge) / 100
-        )
-    )
-
-    if hasBirthright then
-        tear:AddTearFlags(TearFlags.TEAR_BURN)
-    end
-end
-
----@param player EntityPlayer
----@param ent Entity
----@param HopParams TEdithHopParryParams
----@param isInsidePerfectCapsule boolean
-local function ImpreciseParryManager(player, ent, HopParams, isInsidePerfectCapsule)
-    if ent:ToTear() then return end
-
-    local modules = mod.Modules
-    local tearsMultiplier = modules.PLAYER.GetplayerTears(player) / 2.73
-    local cinderTime = modules.MATHS.SecondsToFrames(
-        math.min(4 * tearsMultiplier, 12)
-    )
-    local Helpers = modules.HELPERS
-    local StatusEffect = modules.STATUS_EFFECTS
-    local pushMultiplier =
-        StatusEffect.EntHasStatusEffect(ent, status.CINDER) ? 1.5 : 1
-
-    Helpers.TriggerPush(ent, player, 20 * pushMultiplier)
-
-    if not Helpers.IsEnemy(ent) then return end
-    if isInsidePerfectCapsule then return end
-
-    if HopParams.IsBlazingParry then
-        ent:AddBurn(EntityRef(player), 123, 5)
-    end
-
-    ent:TakeDamage(HopParams.ParryDamage * 0.25, 0, EntityRef(player), 0)
-
-    StatusEffect.SetStatusEffect(status.CINDER, ent, cinderTime, player)
-end
-
----@param player EntityPlayer
----@param projectile EntityProjectile
----@param shouldTriggerFireJets boolean
-local function ProjectilePerfectParry(player, projectile, shouldTriggerFireJets)
-    local spawner = projectile.Parent or projectile.SpawnerEntity
-    local target = spawner
-        or mod.Modules.HELPERS.GetNearestEnemy(player)
-        or projectile
-
-    projectile.FallingAccel = -0.1
-    projectile.FallingSpeed = 0
-    projectile.Height = -23
-    projectile:Deflect((target.Position - player.Position):Resized(25))
-
-    if shouldTriggerFireJets then
-        projectile:AddProjectileFlags(ProjectileFlags.FIRE_SPAWN)
-    end
-end
-
----¿El parry mata al enemigo? No depende de cuándo aplique el juego el daño:
----si la vida ya bajó, se mira si murió; si no cambió, se predice con el daño total.
----@param ent Entity
----@param hpBefore number
----@param totalDamage number
----@return boolean
-local function IsKillingParry(ent, hpBefore, totalDamage)
-    if ent:IsDead() or ent.HitPoints <= 0 then return true end
-    if ent.HitPoints < hpBefore then return false end -- daño ya aplicado y sigue vivo
-
-    return totalDamage >= hpBefore
-end
-
----@param player EntityPlayer
----@param ent Entity
----@param HopParams TEdithHopParryParams
----@param hasBirthright boolean
----@param cinderMultiplier number
-local function ParryEnemy(player, ent, HopParams, hasBirthright, cinderMultiplier)
-    local Helpers = mod.Modules.HELPERS
-    local playerRef = EntityRef(player)
-    local damageFlag = hasBirthright ? DamageFlag.DAMAGE_FIRE : 0
-    local hitDamage = HopParams.ParryDamage * cinderMultiplier
-    local numTears = mod.Modules.PLAYER.GetNumTears(player)
-    local hpBefore = ent.HitPoints
-
-    sfx:Play(SoundEffect.SOUND_MEATY_DEATHS)
-
-    for _ = 1, numTears do
-        ent:TakeDamage(
-            hitDamage,
-            damageFlag,
-            playerRef,
-            0
-        )
-    end
-
-    if hasBirthright then
-        ent:AddBurn(playerRef, 123, 5)
-    end
-
-    if IsKillingParry(ent, hpBefore, hitDamage * numTears) then
-        Isaac.RunCallback(callbacks.PERFECT_PARRY_KILL, player, ent)
-        mod.Modules.LAND.AddExtraGore(ent, player)
-    end
-
-    if HopParams.IsBlazingParry then
-        Helpers.SpawnFireJet(ent.Position, HopParams.ParryDamage, 1, 1)
-    end
-
-    if ent.Type == EntityType.ENTITY_FIREPLACE and ent.Variant ~= 4 then
-        ent:Kill()
-    end
-end
-
----@param ent Entity
----@param bomb EntityBomb?
-local function ParryNeutralEntity(ent, bomb)
-    if ent.Type == EntityType.ENTITY_STONEY then
-        local npc = ent:ToNPC()
-        if npc then
-            npc.State = NpcState.STATE_SPECIAL
+    for _, ent in ipairs(list) do
+        if not ent:ToTear() then
+            entities = entities + 1
+        elseif not IsLudoTear(ent) then
+            tears = tears + 1
         end
     end
 
-    if ent.Type == EntityType.ENTITY_SHOPKEEPER then
-        ent:Kill()
-    end
-
-    if bomb then
-        bomb:SetExplosionCountdown(0)
-        bomb.ExplosionDamage = bomb.ExplosionDamage * 1.25
-    end
+    return entities, tears
 end
 
----@param player EntityPlayer
----@param ent Entity
----@param HopParams TEdithHopParryParams
----@param isTaintedEdith boolean
----@param hasBirthright boolean
-local function PerfectParryManager(player, ent, HopParams, isTaintedEdith, hasBirthright)
-    if ent:ToTear() then return end
+---@param hopParams TEdithHopParryParams
+---@return ParryTypes
+function Parry.GetParryType(hopParams)
+    local perfectEntities, perfectTears = CountParried(hopParams.ParriedEnemies)
 
-    local modules = mod.Modules
-    local Player = modules.PLAYER
-    local projectile = ent:ToProjectile()
-    local bomb = ent:ToBomb()
-    local shouldTriggerFireJets =
-        (isTaintedEdith and hasBirthright)
-        or Player.IsJudasWithBirthright(player)
-    local cinderMultiplier = modules.STATUS_EFFECTS.EntHasStatusEffect(ent, status.CINDER) ? 1.25 : 1
+    if perfectEntities > 0 then return ParryType.PERFECT end
+    if perfectTears > 0 then return ParryType.PERFECT_TEAR end
 
-    Isaac.RunCallback(callbacks.PERFECT_PARRY, player, ent, HopParams)
+    local impreciseEntities = CountParried(hopParams.ImpreciseParriedEnemies)
 
-    if projectile then
-        ProjectilePerfectParry(player, projectile, shouldTriggerFireJets)
-    elseif modules.HELPERS.IsEnemy(ent) then
-        ParryEnemy(player, ent, HopParams, hasBirthright, cinderMultiplier)
-    else
-        ParryNeutralEntity(ent, bomb)
-    end
+    if impreciseEntities > 0 then return ParryType.IMPRECISE end
+
+    return ParryType.FAILED
 end
 
----@param player EntityPlayer
----@param hasPerfectParry boolean
-local function TriggerParryShockwave(player, hasPerfectParry)
-    if not hasPerfectParry then return end
-    game:MakeShockwave(player.Position, 0.035, 0.025, 2)
+---@param parryType ParryTypes
+---@return boolean
+local function IsPerfectType(parryType)
+    return parryType == ParryType.PERFECT or parryType == ParryType.PERFECT_TEAR
 end
-
-local PARRY_BASE_MULTIPLIER = 1.5
-local PARRY_HEAT_MULTIPLIER = 1
 
 ---@param player EntityPlayer
 ---@param hopParams TEdithHopParryParams
 ---@param isTaintedEdith boolean
----@return number damage
----@return boolean hasBirthcake
+---@return number
 local function CalcParryDamage(player, hopParams, isTaintedEdith)
     local modules = mod.Modules
     local Maths = modules.MATHS
@@ -271,26 +143,26 @@ local function CalcParryDamage(player, hopParams, isTaintedEdith)
     local rawFormula = (13.5 + player.Damage) / 1.5
     local birthrightMultiplier = Player.PlayerHasBirthright(player) ? 1.25 : 1
     local multishotMultiplier = Maths.Round(
-        Maths.exp(modules.PLAYER.GetNumTears(player), 1, 0.5),
+        Maths.exp(Player.GetNumTears(player), 1, 0.5),
         2
     )
     local damage = rawFormula * birthrightMultiplier * multishotMultiplier
 
-    if isTaintedEdith then
-        damage = damage * (1.5 + 1 * hopParams.ParryHeat ^ 2)
-    end
+    if not isTaintedEdith then return damage end
 
-    return damage, hasBirthcake
+    return damage * (PARRY_BASE_MULTIPLIER + PARRY_HEAT_MULTIPLIER * hopParams.ParryHeat ^ 2)
 end
 
+---@param hopParams TEdithHopParryParams
 ---@param isTaintedEdith boolean
 ---@param perfectParry boolean
----@param hasBirthcake boolean
----@return number
-local function CalcParryCooldown(isTaintedEdith, perfectParry, hasBirthcake)
+---@return integer
+local function CalcParryCooldown(hopParams, isTaintedEdith, perfectParry)
+    local heatPenalty = perfectParry ? math.ceil(HEAT_COOLDOWN_PENALTY * hopParams.ParryHeat ^ 2) : 0
+
     if not isTaintedEdith then return 0 end
-    if not perfectParry then return 20 end
-    return 15
+
+    return (perfectParry ? PERFECT_COOLDOWN : IMPRECISE_COOLDOWN) + heatPenalty
 end
 
 ---@param entities Entity[]
@@ -305,132 +177,204 @@ local function BuildEntityHashSet(entities)
     return entitySet
 end
 
----@param player EntityPlayer
----@return {imprecise: Capsule, perfect: Capsule, tear: Capsule}
-local function GetParryCapsules(player)
-    local playerPos = player.Position	
-
-	return {
-        imprecise = Capsule(playerPos, VecOne, 0, misc.ImpreciseParryRadius),
-        perfect = Capsule(playerPos, VecOne, 0, misc.PerfectParryRadius),
-        tear = Capsule(playerPos, VecOne, 0, misc.TearParryRadius),
-    }
+---@param position Vector
+---@param radius number
+---@return Entity[]
+local function FindParryEntities(position, radius)
+    return Isaac.FindInCapsule(Capsule(position, VecOne, 0, radius), misc.ParryPartitions)
 end
 
 ---@param player EntityPlayer
----@param hopParams TEdithHopParryParams
----@param isTaintedEdith boolean
----@param capsules {imprecise: Capsule, perfect: Capsule, tear: Capsule}
+local function ParryLandInteractions(player)
+    local Land = mod.Modules.LAND
+    local playerPos = player.Position
+
+    for _, entity in ipairs(Isaac.FindInCapsule(Capsule(playerPos, VecOne, 0, 20))) do
+        Land.PickupManager(player, entity, false)
+    end
+
+    for _, entity in ipairs(Isaac.FindInCapsule(Capsule(playerPos, VecOne, 0, player.Size))) do
+        Land.SlotLandManager(player, entity)
+    end
+end
+
+---@param player EntityPlayer
+---@param ent Entity
+---@param HopParams TEdithHopParryParams
+---@param isInsidePerfectCapsule boolean
+local function ImpreciseParryManager(player, ent, HopParams, isInsidePerfectCapsule)
+    if ent:ToTear() then return end
+
+    local modules = mod.Modules
+    local Helpers = modules.HELPERS
+    local StatusEffect = modules.STATUS_EFFECTS
+    local tearsMultiplier = modules.PLAYER.GetplayerTears(player) / 2.73
+    local cinderTime = modules.MATHS.SecondsToFrames(math.min(4 * tearsMultiplier, 12))
+
+    local pushMultiplier = StatusEffect.EntHasStatusEffect(ent, status.CINDER) ? CINDER_PUSH_MULT : 1
+
+    Helpers.TriggerPush(ent, player, IMPRECISE_PUSH * pushMultiplier)
+
+    if not Helpers.IsEnemy(ent) then return end
+    if isInsidePerfectCapsule then return end
+
+    if HopParams.IsBlazingParry then
+        ent:AddBurn(EntityRef(player), 123, 5)
+    end
+
+    ent:TakeDamage(HopParams.ParryDamage * IMPRECISE_DAMAGE_MULT, 0, EntityRef(player), 0)
+
+    StatusEffect.SetStatusEffect(status.CINDER, ent, cinderTime, player)
+end
+
+---@param tear EntityTear
+---@param HopParams TEdithHopParryParams
 ---@param hasBirthright boolean
----@param perfectEntitySet table<integer, boolean>
----@return boolean perfectParry
----@return boolean enemiesInImpreciseParry
-local function ProcessParryHits(player, hopParams, isTaintedEdith, capsules, hasBirthright, perfectEntitySet)
-    local perfectParry = false
-    local impreciseEntities = Isaac.FindInCapsule(
-        capsules.imprecise,
-        misc.ParryPartitions
-    )
-    local enemiesInImpreciseParry = #impreciseEntities > 0
+local function ParryTear(tear, HopParams, hasBirthright)
+    local chargeBonus = (HopParams.HopStaticCharge + HopParams.HopStaticBRCharge) / 100
 
-    -- The original module also ran pickup/slot landing interactions from
-    -- inside this per-entity loop. Run them once per landing instead.
-    if enemiesInImpreciseParry then
-        local Land = mod.Modules.LAND
-        local pickupCapsule = Capsule(player.Position, VecOne, 0, 20)
-        local slotCapsule = Capsule(player.Position, VecOne, 0, player.Size)
+    mod.Modules.HELPERS.BoostTear(tear, TEAR_BOOST_SPEED, TEAR_BOOST_DAMAGE + chargeBonus)
 
-        for _, entity in ipairs(Isaac.FindInCapsule(pickupCapsule)) do
-            Land.PickupManager(player, entity, false)
+    if hasBirthright then
+        tear:AddTearFlags(TearFlags.TEAR_BURN)
+    end
+end
+
+---@param player EntityPlayer
+---@param projectile EntityProjectile
+---@param shouldTriggerFireJets boolean
+local function ParryProjectile(player, projectile, shouldTriggerFireJets)
+    local spawner = projectile.Parent or projectile.SpawnerEntity
+    local target = spawner or mod.Modules.HELPERS.GetNearestEnemy(player) or projectile
+
+    projectile.FallingAccel = -0.1
+    projectile.FallingSpeed = 0
+    projectile.Height = -23
+    projectile:Deflect((target.Position - player.Position):Resized(25))
+
+    if shouldTriggerFireJets then
+        projectile:AddProjectileFlags(ProjectileFlags.FIRE_SPAWN)
+    end
+end
+
+---@param ent Entity
+---@param hpBefore number
+---@param totalDamage number
+---@return boolean
+local function IsKillingParry(ent, hpBefore, totalDamage)
+    if ent:IsDead() or ent.HitPoints <= 0 then return true end
+    if ent.HitPoints < hpBefore then return false end
+
+    return totalDamage >= hpBefore
+end
+
+---@param player EntityPlayer
+---@param ent Entity
+---@param HopParams TEdithHopParryParams
+---@param hasBirthright boolean
+local function ParryEnemy(player, ent, HopParams, hasBirthright)
+    local modules = mod.Modules
+    local playerRef = EntityRef(player)
+    local damageFlag = hasBirthright ? DamageFlag.DAMAGE_FIRE : 0
+    local cinderMultiplier = modules.STATUS_EFFECTS.EntHasStatusEffect(ent, status.CINDER) ? CINDER_DAMAGE_MULT : 1
+    local hitDamage = HopParams.ParryDamage * cinderMultiplier
+    local numTears = modules.PLAYER.GetNumTears(player)
+    local hpBefore = ent.HitPoints
+
+    sfx:Play(SoundEffect.SOUND_MEATY_DEATHS)
+
+    for _ = 1, numTears do
+        ent:TakeDamage(hitDamage, damageFlag, playerRef, 0)
+    end
+
+    if hasBirthright then
+        ent:AddBurn(playerRef, 123, 5)
+    end
+
+    if IsKillingParry(ent, hpBefore, hitDamage * numTears) then
+        Isaac.RunCallback(callbacks.PERFECT_PARRY_KILL, player, ent)
+        modules.LAND.AddExtraGore(ent, player)
+    end
+
+    if HopParams.IsBlazingParry then
+        modules.HELPERS.SpawnFireJet(ent.Position, HopParams.ParryDamage, 1, 1)
+    end
+
+    if ent.Type == EntityType.ENTITY_FIREPLACE and ent.Variant ~= 4 then
+        ent:Kill()
+    end
+end
+
+---@param ent Entity
+local function ParryNeutralEntity(ent)
+    if ent.Type == EntityType.ENTITY_STONEY then
+        local npc = ent:ToNPC()
+        if npc then
+            npc.State = NpcState.STATE_SPECIAL
         end
-
-        for _, entity in ipairs(Isaac.FindInCapsule(slotCapsule)) do
-            Land.SlotLandManager(player, entity)
-        end
     end
 
-    -- Tear parries are considered perfect parries, as in the original module.
-    for _, entity in ipairs(
-        Isaac.FindInCapsule(capsules.tear, EntityPartition.TEAR)
-    ) do
-        ParryTearManager(entity, hopParams, hasBirthright)
-        Isaac.RunCallback(
-            callbacks.PERFECT_PARRY,
-            player,
-            entity,
-            hopParams
-        )
-        perfectParry = true
+    if ent.Type == EntityType.ENTITY_SHOPKEEPER then
+        ent:Kill()
     end
 
-    for _, entity in ipairs(impreciseEntities) do
-        local isInsidePerfectCapsule =
-            perfectEntitySet[GetPtrHash(entity)] == true
+    local bomb = ent:ToBomb()
+    if not bomb then return end
 
-        ImpreciseParryManager(
-            player,
-            entity,
-            hopParams,
-            isInsidePerfectCapsule
-        )
+    bomb:SetExplosionCountdown(0)
+    bomb.ExplosionDamage = bomb.ExplosionDamage * 1.25
+end
+
+---@param player EntityPlayer
+---@param ent Entity
+---@param HopParams TEdithHopParryParams
+---@param isTaintedEdith boolean
+---@param hasBirthright boolean
+local function PerfectParryManager(player, ent, HopParams, isTaintedEdith, hasBirthright)
+    if IsLudoTear(ent) then return end
+
+    Isaac.RunCallback(callbacks.PERFECT_PARRY, player, ent, HopParams)
+
+    local tear = ent:ToTear()
+    if tear then
+        ParryTear(tear, HopParams, hasBirthright)
+        return
     end
 
-    for _, entity in ipairs(hopParams.ParriedEnemies) do
-        PerfectParryManager(
-            player,
-            entity,
-            hopParams,
-            isTaintedEdith,
-            hasBirthright
-        )
-        perfectParry = true
+    local projectile = ent:ToProjectile()
+    if projectile then
+        local shouldTriggerFireJets = (isTaintedEdith and hasBirthright) or mod.Modules.PLAYER.IsJudasWithBirthright(player)
+
+        ParryProjectile(player, projectile, shouldTriggerFireJets)
+        return
     end
 
-    return perfectParry, enemiesInImpreciseParry
+    if mod.Modules.HELPERS.IsEnemy(ent) then
+        ParryEnemy(player, ent, HopParams, hasBirthright)
+        return
+    end
+
+    ParryNeutralEntity(ent)
 end
 
 ---@param player EntityPlayer
 ---@param entities Entity[]
 ---@param knockback number
 local function TriggerParryKnockback(player, entities, knockback)
-    mod.Modules.LAND.TriggerLandenemyJump(
-        player,
-        entities,
-        knockback,
-        8,
-        2
-    )
+    mod.Modules.LAND.TriggerLandenemyJump(player, entities, knockback, 8, 2)
 end
 
 ---@param player EntityPlayer
----@param hopParams TEdithHopParryParams
----@param isTaintedEdith boolean
 ---@param perfectParry boolean
----@param hasBirthcake boolean
-local function ResolveParryCooldown(player, hopParams, isTaintedEdith, perfectParry, hasBirthcake)
-    if hopParams.ParryCooldown == nil then
-        local heatAdd = perfectParry ? math.ceil(45 * hopParams.ParryHeat ^ 2) : 0
-        hopParams.ParryCooldown = CalcParryCooldown(isTaintedEdith, perfectParry, hasBirthcake) + heatAdd
-    end
+local function PerfectParryFeedback(player, perfectParry)
+    if not perfectParry then return end
 
-    data(player).MaxParryCooldown = hopParams.ParryCooldown
-end
+    game:MakeShockwave(player.Position, 0.035, 0.025, 2)
 
----@param hopParams TEdithHopParryParams
----@return ParryTypes
-function Parry.GetParryType(hopParams)
-	local impreciseCount = #hopParams.ImpreciseParriedEnemies
-	local perfectCount = #hopParams.ParriedEnemies
+    local Helpers = mod.Modules.HELPERS
+    if not Helpers.GetConfigData(ConfigDataTypes.TEDITH).EnableParryFlash then return end
 
-    if perfectCount == 1 and hopParams.ParriedEnemies[1].Type == EntityType.ENTITY_TEAR then
-        return ParryType.PERFECT_TEAR
-    end
-
-	if impreciseCount > 0 then
-		return perfectCount > 0 ? ParryType.PERFECT : ParryType.IMPRECISE
-	end
-
-	return ParryType.FAILED
+    Helpers.TriggerPerfectParryFlash(player)
 end
 
 ---Manages Tainted Edith and Burnt Hood parry landings.
@@ -439,75 +383,57 @@ end
 ---@param isTaintedEdith? boolean
 ---@return boolean? perfectParry
 ---@return boolean? enemiesInImpreciseParry
+---@return ParryTypes? parryType
 function Parry.ParryLandManager(player, hopParams, isTaintedEdith)
-    if not player or not player:ToPlayer() then
-        return
-    end
+    if not player or not player:ToPlayer() then return end
 
     isTaintedEdith = isTaintedEdith == true
 
-    local capsules = GetParryCapsules(player)
-    local hasBirthright = HasBirthright(player)
-    local damageFormula, hasBirthcake =
-        CalcParryDamage(player, hopParams, isTaintedEdith)
+    local playerPos = player.Position
+    local hasBirthright = mod.Modules.PLAYER.PlayerHasBirthright(player)
 
-    hopParams.ParryDamage = damageFormula
-    hopParams.ParriedEnemies = Isaac.FindInCapsule(
-        capsules.perfect,
-        misc.ParryPartitions
-    )
-    -- Keep geometric overlap detection independent from callback edits to
-    -- the public ParriedEnemies list.
+    hopParams.ParryDamage = CalcParryDamage(player, hopParams, isTaintedEdith)
+    hopParams.ParriedEnemies = FindParryEntities(playerPos, misc.PerfectParryRadius)
+    hopParams.ImpreciseParriedEnemies = FindParryEntities(playerPos, misc.ImpreciseParryRadius)
+
     local perfectEntitySet = BuildEntityHashSet(hopParams.ParriedEnemies)
 
-    hopParams.ImpreciseParriedEnemies = Isaac.FindInCapsule(
-        capsules.imprecise,
-        misc.ParryPartitions
-    )
-
-    -- Clear the output before dispatch so a stale value from a previous
-    -- landing cannot accidentally become the next landing's override.
     hopParams.ParryCooldown = nil
 
-    -- Pass the original table: callback mutations affect this landing.
-    Isaac.RunCallback(
-        callbacks.POST_PARRY_LAND,
-        player,
-        hopParams
-    )
+    Isaac.RunCallback(callbacks.POST_PARRY_LAND, player, hopParams)
 
-    local perfectParry, enemiesInImpreciseParry = ProcessParryHits(
-        player,
-        hopParams,
-        isTaintedEdith,
-        capsules,
-        hasBirthright,
-        perfectEntitySet
-    )
+    local parryType = Parry.GetParryType(hopParams)
+    local perfectParry = IsPerfectType(parryType)
+    local enemiesInImpreciseParry = #hopParams.ImpreciseParriedEnemies > 0
 
-    TriggerParryKnockback(player, hopParams.ImpreciseParriedEnemies, hopParams.ParryKnockback)
-    TriggerParryKnockback(player,hopParams.ParriedEnemies,hopParams.ParryKnockback)
-
-    local iFrames = perfectParry ? 30 : 15
-    hopParams.HasSpeedChargeBonus = perfectParry
-
-    player:SetMinDamageCooldown(iFrames)
-    TriggerParryShockwave(player, perfectParry)
-
-    local Helpers = mod.Modules.HELPERS
-    if perfectParry
-        and Helpers.GetConfigData(ConfigDataTypes.TEDITH).EnableParryFlash
-    then
-        Helpers.TriggerPerfectParryFlash(player)
+    if enemiesInImpreciseParry then
+        ParryLandInteractions(player)
     end
 
-    ResolveParryCooldown(player, hopParams, isTaintedEdith, perfectParry, hasBirthcake)
+    for _, entity in ipairs(hopParams.ImpreciseParriedEnemies) do
+        local isInsidePerfectCapsule = perfectEntitySet[GetPtrHash(entity)] == true
+        ImpreciseParryManager(player, entity, hopParams, isInsidePerfectCapsule)
+    end
+
+    for _, entity in ipairs(hopParams.ParriedEnemies) do
+        PerfectParryManager(player, entity, hopParams, isTaintedEdith, hasBirthright)
+    end
+
+    TriggerParryKnockback(player, hopParams.ImpreciseParriedEnemies, hopParams.ParryKnockback)
+    TriggerParryKnockback(player, hopParams.ParriedEnemies, hopParams.ParryKnockback)
+
+    hopParams.HasSpeedChargeBonus = perfectParry
+    player:SetMinDamageCooldown(perfectParry ? PERFECT_IFRAMES : IMPRECISE_IFRAMES)
+    PerfectParryFeedback(player, perfectParry)
+
+    hopParams.ParryCooldown = hopParams.ParryCooldown or CalcParryCooldown(hopParams, isTaintedEdith, perfectParry)
+    data(player).MaxParryCooldown = hopParams.ParryCooldown
 
     hopParams.IsParryJump = false
     hopParams.ParriedEnemies = {}
     hopParams.ImpreciseParriedEnemies = {}
 
-    return perfectParry, enemiesInImpreciseParry
+    return perfectParry, enemiesInImpreciseParry, parryType
 end
 
 return Parry
