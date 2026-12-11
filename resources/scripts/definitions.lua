@@ -225,7 +225,8 @@ EdithRebuilt.Enums = {
 	ParryTypes = {
 		FAILED = 0,
 		IMPRECISE = 1,
-		PERFECT = 2
+		PERFECT = 2,
+		PERFECT_TEAR = 3,
 	},
 	---@enum ConfigDataTypes
 	ConfigDataTypes = {
@@ -537,8 +538,8 @@ EdithRebuilt.Enums = {
 		EdithHoodPath = "gfx/characters/costumes/characterEdithHood.png",
 		TEdithHoodPath = "gfx/characters/costumes/characterTaintedEdithHood.png",
 		SaltShakerDist = Vector(0, 60),
-		PerfectParryRadius = 32,
-		ImpreciseParryRadius = 45,
+		PerfectParryRadius = 30,
+		ImpreciseParryRadius = 40,
 		BaseHopChargeAdder = 9,
 		TearParryRadius = 35,
 		BurntSaltColor = Color(0.3, 0.3, 0.3),
