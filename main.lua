@@ -62,6 +62,7 @@ mod.TempStatsLib(function (player)
 end)
 
 include("resources.scripts.libs.hud_helper")
+include("resources.scripts.libs.Pseudotrail")
 include("resources.scripts.libs.prenpckillcallback")
 include("resources.scripts.libs.EdithKotryJumpLib").Init()
 include("resources.scripts.libs.status_effect_library")
