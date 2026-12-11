@@ -241,6 +241,38 @@ local function TEdithHeatVFX(player, heat)
 	SmokeParticles(player, heat, pData)
 end
 
+Pseudotrail.RegisterShader("EdithRebuilt.Rainbow", "shaders/edith_rainbow_afterimage", {
+	Hue = 0,
+	Strength = 1,
+	Glow = 0.25,
+})
+
+---@param player EntityPlayer
+---@param params TEdithHopParryParams
+local function ManageTEdithAfterImages(player, params)
+	if not params.IsHoping or not IsTEdithMovingFastEnough(player, params) then 
+		Pseudotrail.Stop(player)
+		return
+	end
+
+	if Pseudotrail.IsActive(player) then return end
+
+	local charge = TEdithMod.GetHopDashCharge(player, false) / 100
+
+	Pseudotrail.Start(player, { 
+		Spacing = math.ceil(20 * charge), 
+		Lifetime = math.ceil(10 * charge),
+		MaxImages = 16,
+		StartAlpha = 1,
+		-- Shader = "EdithRebuilt.Rainbow",
+		-- ShaderParams = {
+		-- 	Hue = function(image, t) return (image.SpawnFrame * 0.01) % 1 end,
+		-- 	Glow = charge / 2,
+		-- 	Strength = charge
+		-- }
+	})
+end
+
 ---@param player EntityPlayer
 mod:AddCallback(ModCallbacks.MC_POST_PEFFECT_UPDATE, function(_, player)
 	if not Player.IsEdith(player, true) then return end	
@@ -255,6 +287,7 @@ mod:AddCallback(ModCallbacks.MC_POST_PEFFECT_UPDATE, function(_, player)
 	SetEdithSprite(player)
 	TEdithHeatVFX(player, heat)
 	ManageHopDashCharge(player, arrow, HopParams)
+	ManageTEdithAfterImages(player, HopParams)
 	TEdithMod.ParryCooldownManager(player, HopParams)
 end)
 
