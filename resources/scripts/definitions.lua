@@ -541,7 +541,6 @@ EdithRebuilt.Enums = {
 		PerfectParryRadius = 30,
 		ImpreciseParryRadius = 40,
 		BaseHopChargeAdder = 9,
-		TearParryRadius = 35,
 		BurntSaltColor = Color(0.3, 0.3, 0.3),
 		ChargeBarleftVector = Vector(-8, 10),
 		ChargeBarcenterVector = Vector(0, 10),
