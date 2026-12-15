@@ -235,25 +235,40 @@ local CrawlspaceTransitions = {
     [2] = { direction = Direction.NO_DIRECTION, anim = RoomTransitionAnim.PIXELATION },
 }
 
-local invalidTransitionGrids = {
-    [GridEntityType.GRID_WALL] = true,
-    [GridEntityType.GRID_GRAVITY] = true,
-    [GridEntityType.GRID_DOOR] = true,
+local IndexTriggers = {
+    [true] = {
+        [119] = true
+    },
+    [false] = {
+        [2] = true,
+        [74] = true
+    }
 }
 
 ---@param effect EntityEffect
 local function CrawlspacesManager(effect)
     if room:GetType() ~= RoomType.ROOM_DUNGEON then return end
 
+    local roomName = level:GetCurrentRoomDesc().Data.Name
+
+    if roomName == "Beast Room" then return end
+
+    local isRotGutMaggot = roomName == "Rotgut Maggot"
+    local validIndexes = IndexTriggers[isRotGutMaggot]
+
+    if not validIndexes then return end
+
     local targetGrid = room:GetGridEntityFromPos(effect.Position)
+
     if not targetGrid then return end
 
     local gridIndex = targetGrid:GetGridIndex()
+
+    if not validIndexes[gridIndex] then return end
+
     local transition = CrawlspaceTransitions[gridIndex]
 
     if not transition then return end
-    if invalidTransitionGrids[targetGrid:GetType()] then return end
-    if targetGrid:ToRock() then return end
 
     local roomTarget = transition.room or GetLastNormalRoomIndex()
 
