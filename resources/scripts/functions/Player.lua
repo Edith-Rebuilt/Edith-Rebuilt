@@ -322,16 +322,18 @@ function Player.SetCustomSprite(player, tainted)
 	Player.SetHoodSprite(player, hoodPath)
 end
 
----@param player any
+---@param player EntityPlayer
 ---@return boolean
 function Player.IsEdithBirthtight(player)
 	return Player.IsEdith(player, false) and Player.PlayerHasBirthright(player)
 end
 
+---@param player EntityPlayer
 function Player.IsEffigyStatue(player)
 	return player:GetEffects():HasNullEffect(enums.NullItemID.EFFIGY)
 end
 
+---@param player EntityPlayer
 function Player.GetPlayerRenderPos(player)
 	local Helpers = mod.Modules.HELPERS
 
