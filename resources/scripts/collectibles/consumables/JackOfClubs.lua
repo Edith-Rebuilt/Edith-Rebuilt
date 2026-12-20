@@ -35,7 +35,6 @@ function JackOfClubs:OnJackOfClubsUse(_, player)
             Vector.Zero,
             nil
         )
-        ::continue::
     end
 end
 mod:AddCallback(ModCallbacks.MC_USE_CARD, JackOfClubs.OnJackOfClubsUse, card.CARD_JACK_OF_CLUBS)
