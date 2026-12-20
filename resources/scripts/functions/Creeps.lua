@@ -28,7 +28,7 @@ function Creeps.SpawnSaltCreep(parent, position, damage, timeout, gibAmount, gib
 		parent
 	):ToEffect() ---@cast salt EntityEffect
 
-	local saltColor = inheritParentColor and parent.Color or Color.Default
+	local saltColor = inheritParentColor ? parent.Color : Color.Default
 	local timeOutSeconds = modules.MATHS.SecondsToFrames(timeout) or 30
 
 	salt.CollisionDamage = damage or 0
