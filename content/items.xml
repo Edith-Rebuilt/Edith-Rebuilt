@@ -247,6 +247,16 @@
 		gfx="FiendFolio/collectibles_Sodium_Sulfate.png"
 		hidden="true"
 	/>
+	
+	<passive
+		id="21"
+		name="Witch's Salt"
+		description="Salt my enemies' will"
+		quality="2"
+		tags="offensive summonable"
+		gfx="FiendFolio/collectibles_Witchs_Salt.png"
+		hidden="true"
+	/>
 
 	<!-- Null items -->
 	<null
