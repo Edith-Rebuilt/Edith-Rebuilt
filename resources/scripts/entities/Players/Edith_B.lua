@@ -577,19 +577,8 @@ end)
 ---@param playerData table
 local function SetChargeBars(playerData)
 	playerData.ChargeBar = playerData.ChargeBar or Sprite("gfx/TEdithChargebar.anm2", true)
-	playerData.BRChargeBar = playerData.BRChargeBar or Sprite("gfx/TEdithBRChargebar.anm2", true)
+	playerData.HeatBar = playerData.HeatBar or Sprite("gfx/TEdithBRChargebar.anm2", true)
 end	
-
-local function GetMainChargeOffset(player, playerData)
-	local isBRChargeBarAnimFinished = Player.PlayerHasBirthright(player) and not playerData.BRChargeBar:IsFinished("Disappear")
-
-	return isBRChargeBarAnimFinished ? misc.ChargeBarleftVector : misc.ChargeBarcenterVector
-end
-
-local function RenderChargeBars(playerData, playerpos, offset, dashCharge, dashBRCharge)
-	HudHelper.RenderChargeBar(playerData.ChargeBar, dashCharge, 100, playerpos + offset)
-	HudHelper.RenderChargeBar(playerData.BRChargeBar, dashBRCharge, 100, playerpos + misc.ChargeBarrightVector)
-end
 
 mod:AddCallback(ModCallbacks.MC_POST_RENDER, function()
 	Player.ForEachPlayerType(function(player)
@@ -598,15 +587,12 @@ mod:AddCallback(ModCallbacks.MC_POST_RENDER, function()
 		local hopParams = TEdithMod.GetHopParryParams(player)
 		local playerData = data(player)
 		local dashCharge = hopParams.HopStaticCharge
-		local dashBRCharge = hopParams.HopStaticBRCharge
-
-		if not dashCharge or not dashBRCharge then return end
 
 		SetChargeBars(playerData)
 		local playerpos = Player.GetPlayerRenderPos(player)
-		local offset = GetMainChargeOffset(player, playerData)
 
-		RenderChargeBars(playerData, playerpos, offset, dashCharge, dashBRCharge)
+		HudHelper.RenderChargeBar(playerData.ChargeBar, dashCharge, 100, playerpos + Vector(0, 10))
+		HudHelper.RenderChargeBar(playerData.HeatBar, TEdithMod.GetParryHeat(player), 1, playerpos + Vector(-20, -30) + JumpLib:GetOffset(player))
 	end, enums.PlayerType.PLAYER_EDITH_B)
 end)
 

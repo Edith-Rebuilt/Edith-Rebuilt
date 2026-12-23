@@ -24,7 +24,7 @@ local function HandleGrudgeDashDamage(player, collider, hopParams)
     local damage = (
         (player.Damage / 2) +
         (player.MoveSpeed) / 3 +
-        (speed / 4) * ((TEdithMod.GetHopDashCharge(player, false, true) / 200) / 2)
+        (speed / 4) * ((TEdithMod.GetHopDashCharge(player, false) / 200) / 2)
     )
 
     sfx:Play(SoundEffect.SOUND_MEATY_DEATHS)

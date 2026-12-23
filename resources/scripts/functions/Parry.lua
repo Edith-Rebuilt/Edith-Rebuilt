@@ -37,15 +37,6 @@ local TEAR_BOOST_DAMAGE = 1.5
 function Parry.TaintedEdithHop(player, HopParams)
     local modules = mod.Modules
     local Land = modules.LAND
-
-    local moveCharge = HopParams.HopMoveCharge / 100
-    local birthrightCharge = HopParams.HopMoveBRCharge / 100
-    local burnDamage = birthrightCharge * player.Damage / 2
-    local burnDuration = math.ceil(birthrightCharge * 123)
-    local playerRef = EntityRef(player)
-    local cinderDuration = modules.MATHS.SecondsToFrames(
-        4 * (moveCharge + birthrightCharge)
-    )
     local playerPosition = player.Position
 
     local capsules = {
@@ -79,10 +70,6 @@ function Parry.TaintedEdithHop(player, HopParams)
             cinderDuration,
             player
         )
-
-        if birthrightCharge > 0 then
-            entity:AddBurn(playerRef, burnDuration, burnDamage)
-        end
     end
 end
 
@@ -141,12 +128,8 @@ local function CalcParryDamage(player, hopParams, isTaintedEdith)
     local Player = modules.PLAYER
 
     local rawFormula = (13.5 + player.Damage) / 1.5
-    local birthrightMultiplier = Player.PlayerHasBirthright(player) ? 1.25 : 1
-    local multishotMultiplier = Maths.Round(
-        Maths.exp(Player.GetNumTears(player), 1, 0.5),
-        2
-    )
-    local damage = rawFormula * birthrightMultiplier * multishotMultiplier
+    local multishotMultiplier = Maths.Round(Maths.exp(Player.GetNumTears(player), 1, 0.5), 2)
+    local damage = rawFormula * multishotMultiplier
 
     if not isTaintedEdith then return damage end
 
@@ -229,15 +212,12 @@ end
 
 ---@param tear EntityTear
 ---@param HopParams TEdithHopParryParams
----@param hasBirthright boolean
-local function ParryTear(tear, HopParams, hasBirthright)
-    local chargeBonus = (HopParams.HopStaticCharge + HopParams.HopStaticBRCharge) / 100
+local function ParryTear(tear, HopParams)
+    mod.Modules.HELPERS.BoostTear(tear, TEAR_BOOST_SPEED, TEAR_BOOST_DAMAGE)
 
-    mod.Modules.HELPERS.BoostTear(tear, TEAR_BOOST_SPEED, TEAR_BOOST_DAMAGE + chargeBonus)
-
-    if hasBirthright then
-        tear:AddTearFlags(TearFlags.TEAR_BURN)
-    end
+    -- Keeps the tear at its height so it reaches the target instead of hitting the floor
+    tear.FallingSpeed = 0
+    tear.FallingAcceleration = 0
 end
 
 ---@param player EntityPlayer
@@ -271,24 +251,17 @@ end
 ---@param player EntityPlayer
 ---@param ent Entity
 ---@param HopParams TEdithHopParryParams
----@param hasBirthright boolean
-local function ParryEnemy(player, ent, HopParams, hasBirthright)
+local function ParryEnemy(player, ent, HopParams)
     local modules = mod.Modules
     local playerRef = EntityRef(player)
-    local damageFlag = hasBirthright ? DamageFlag.DAMAGE_FIRE : 0
-    local cinderMultiplier = modules.STATUS_EFFECTS.EntHasStatusEffect(ent, status.CINDER) ? CINDER_DAMAGE_MULT : 1
-    local hitDamage = HopParams.ParryDamage * cinderMultiplier
+    local hitDamage = HopParams.ParryDamage
     local numTears = modules.PLAYER.GetNumTears(player)
     local hpBefore = ent.HitPoints
 
     sfx:Play(SoundEffect.SOUND_MEATY_DEATHS)
 
     for _ = 1, numTears do
-        ent:TakeDamage(hitDamage, damageFlag, playerRef, 0)
-    end
-
-    if hasBirthright then
-        ent:AddBurn(playerRef, 123, 5)
+        ent:TakeDamage(hitDamage, 0, playerRef, 0)
     end
 
     if IsKillingParry(ent, hpBefore, hitDamage * numTears) then
@@ -337,20 +310,20 @@ local function PerfectParryManager(player, ent, HopParams, isTaintedEdith, hasBi
 
     local tear = ent:ToTear()
     if tear then
-        ParryTear(tear, HopParams, hasBirthright)
+        ParryTear(tear, HopParams)
         return
     end
 
     local projectile = ent:ToProjectile()
     if projectile then
-        local shouldTriggerFireJets = (isTaintedEdith and hasBirthright) or mod.Modules.PLAYER.IsJudasWithBirthright(player)
+        local shouldTriggerFireJets = mod.Modules.PLAYER.IsJudasWithBirthright(player)
 
         ParryProjectile(player, projectile, shouldTriggerFireJets)
         return
     end
 
     if mod.Modules.HELPERS.IsEnemy(ent) then
-        ParryEnemy(player, ent, HopParams, hasBirthright)
+        ParryEnemy(player, ent, HopParams)
         return
     end
 
@@ -416,7 +389,7 @@ function Parry.ParryLandManager(player, hopParams, isTaintedEdith)
     end
 
     for _, entity in ipairs(hopParams.ParriedEnemies) do
-        PerfectParryManager(player, entity, hopParams, isTaintedEdith, hasBirthright)
+        PerfectParryManager(player, entity, hopParams)
     end
 
     TriggerParryKnockback(player, hopParams.ImpreciseParriedEnemies, hopParams.ParryKnockback)

@@ -542,9 +542,6 @@ EdithRebuilt.Enums = {
 		ImpreciseParryRadius = 40,
 		BaseHopChargeAdder = 9,
 		BurntSaltColor = Color(0.3, 0.3, 0.3),
-		ChargeBarleftVector = Vector(-8, 10),
-		ChargeBarcenterVector = Vector(0, 10),
-		ChargeBarrightVector = Vector(8, 10),
 		ParryPartitions = EntityPartition.ENEMY | EntityPartition.BULLET | EntityPartition.TEAR,
 	},
 }
